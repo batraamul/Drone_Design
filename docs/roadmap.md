@@ -11,7 +11,7 @@ Fifteen controlled builds: the twelve of the master prompt (§26) plus three ext
 | 5 | Aerodynamics and structures | Wing geometry, aerodynamic estimates, CG and preliminary structural models | Plots update, units are correct and model limitations are documented | **Complete — v0.6.0** (CG from component placement, forward-speed propeller, OpenVSP bridge move to Build 6) |
 | 6 | Flight dynamics | Attitude/trajectory simulation, wind disturbance, response plots, deterministic scenarios | Reproducible simulation and visible response to parameter changes | **Complete — v0.7.0** (Micro Drone Lab moves to Build 7) |
 | 7 | Mission and payload | Civilian payloads, camera calculations, waypoints, profiles, weather inputs, mission feasibility | Payload mass/power affects aircraft budget and mission estimates | **Complete — v0.8.0** (link budget, SDR and Micro Drone Lab move to Build 8) |
-| 8 | AI perception and health | Computer-vision demonstration, sensor-fusion comparisons, predictive maintenance, anomaly detection | ≥ 1 vision model or documented inference demo, two fusion approaches, a reproducible maintenance/anomaly example | Planned |
+| 8 | AI perception and health | Computer-vision demonstration, sensor-fusion comparisons, predictive maintenance, anomaly detection | ≥ 1 vision model or documented inference demo, two fusion approaches, a reproducible maintenance/anomaly example | **Complete — v0.9.0** (classical detector and three fusion approaches; neural inference and maintenance/anomaly move to Build 9) |
 | 9 | AI autonomy and edge computing | Benign path-planning comparisons, RL exercise, model benchmarking, edge deployment estimates | Two path planners, one safe RL exercise, transparent edge benchmark methodology | Planned |
 | 10 | Integrated digital twin | Geometry, dynamics, virtual sensors, camera stream, energy, simulation and AI outputs connected | Simulated aircraft state and AI results synchronised and saved | Planned |
 | 11 | Engineering intelligence and reports | Compatibility engine, warnings, sensitivity analysis, design comparison, FMEA, exportable reports | Warnings explainable; reports include assumptions and versioning | Planned |
@@ -82,12 +82,20 @@ Also in v0.5.0:
 4. **Weather inputs:** forecast wind from Open-Meteo at the flight height. Done (ISA deviation per mission: later).
 5. Micro Drone Laboratory, RF link budget and SDR: moved to Build 8.
 
-## Build 8 plan (next)
+## Build 8 (complete, v0.9.0)
 
-1. **Micro Drone Laboratory:** low-Re propellers, small-motor scaling, indoor flight time. ← *next exact task*
-2. **RF link budget:** free-space and two-ray path loss, Fresnel clearance, fade margin, range for the chosen radios.
-3. **AI perception (simulation):** a documented computer-vision inference demo on sample imagery, linked to the camera GSD.
-4. **Sensor fusion:** complementary filter against an extended Kalman filter on simulated IMU/GNSS data.
+1. **Micro Drone Laboratory:** small-rotor scaling (Reynolds number, figure of merit, motor and cell efficiency, hover time against mass) and quasi-steady flapping-wing hover. Done.
+2. **Radio Link Laboratory:** free-space and two-ray path loss, noise floor, sensitivity, margin, range, radio horizon, Fresnel clearance; mission reach checked; educational SDR constellation view. Done.
+3. **Perception (simulation):** documented detection demo on synthetic orchard imagery, linked to the camera GSD and blur; precision, recall, F1 against GSD. Done (classical detector; neural inference in Build 9).
+4. **Sensor fusion:** gyro-only, complementary filter and Kalman filter for attitude; GNSS-only, dead reckoning and a 6-state EKF for navigation, with outages and bias faults. Done.
+
+## Build 9 plan (next)
+
+1. **Neural-network perception demo:** a small documented model run in the browser on sample imagery, compared with the Build 8 classical baseline (precision, recall, latency measured on the device). ← *next exact task*
+2. **Benign path planning:** A*, Dijkstra and RRT/RRT* on a grid or obstacle map, with path length and computation time.
+3. **Safe reinforcement-learning exercise:** a gridworld or hover-trim task in simulation only.
+4. **Predictive maintenance and anomaly detection:** labelled synthetic motor and battery data; thresholds against a simple learned model.
+5. **Edge-deployment estimates:** model size and operations against companion-computer classes, with transparent methodology.
 
 ## Extension builds 13–15 (detail)
 

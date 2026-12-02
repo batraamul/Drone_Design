@@ -2,6 +2,37 @@
 
 All notable changes to AEROLAB X are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.9.0] — 2026-12-02 — Build 8: Micro drones, radio links, sensor fusion and perception
+
+### Added
+
+- **Radio Link Laboratory** (new page):
+  - uses the telemetry radio from the parts list, an illustrative radio class (sub-GHz telemetry, LoRa, 2.4 GHz control, Wi-Fi, 5.8 GHz video) or your own values;
+  - free-space and two-ray (ground reflection) path loss, noise floor, sensitivity, link margin, range with a fade margin, radio horizon, Fresnel-zone clearance and Shannon capacity;
+  - checks the furthest point of the mission plan automatically;
+  - margin-against-distance chart showing ground-reflection nulls, and a link-budget table;
+  - **software-defined radio view:** BPSK, QPSK and 16-QAM constellations with noise at any SNR, simulated symbol errors against theory.
+
+  Five new checks. The design flow gains a "Radio link" step (14 steps).
+- **Micro Drone Laboratory** (teaching models):
+  - why small drones fly for less time: rotor Reynolds number, figure of merit, small-motor and small-cell efficiency, and a hover-time-against-mass curve with your design on it;
+  - quasi-steady flapping-wing hover (Ellington): lift coefficient needed, induced and profile power, power per kilogram, with hummingbird, bumblebee, insect-robot and ornithopter examples.
+
+  States plainly that simplified models cannot validate insect-scale hardware.
+- **AI & Autonomous Intelligence Lab** (simulation only):
+  - attitude: gyro only, complementary filter and Kalman filter (which also finds the gyro bias);
+  - navigation: GNSS only, dead reckoning and a 6-state extended Kalman filter, with a GNSS outage and a gyro-bias fault;
+  - perception: counting young trees on synthetic aerial imagery with a classical detector, using your camera's ground resolution and motion blur; precision, recall and F1 against GSD.
+
+  All data are seeded and repeatable; nothing connects to an aircraft.
+- Lesson "Small drones, radio links and sensor fusion", with a link-budget calculator; eleven more built-in formulas (68 in all).
+- Project schema **v9** (`modules.micro`, `modules.link`, `modules.ai`). Existing projects with a telemetry radio are linked to it.
+
+### Changed
+
+- The Design Summary lists link margin and range.
+- Charts can use a logarithmic distance or mass axis.
+
 ## [0.8.0] — 2026-12-02 — Build 7: Payload Laboratory and Mission Planner
 
 ### Added

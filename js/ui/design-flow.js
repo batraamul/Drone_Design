@@ -3,8 +3,8 @@
  *
  *   1 Mission & targets → 2 Layout & geometry → 3 Avionics → 4 Propulsion & energy
  *   → 5 Mass & balance → 6 Aerodynamics (winged aircraft) → 7 Structures → 8 Flight dynamics
- *   → 9 Payload (optional) → 10 Mission → 11 3D review → 12 Balloon mission (optional)
- *   → 13 Summary & build sheet
+ *   → 9 Payload (optional) → 10 Mission → 11 Radio link → 12 3D review
+ *   → 13 Balloon mission (optional) → 14 Summary & build sheet
  *
  * Each step has a plain-language goal, a "done when" rule evaluated from the project,
  * and the lesson that explains it. flowBar() is placed at the top of every design page.
@@ -137,6 +137,19 @@ export const FLOW_STEPS = Object.freeze([
       return 'done';
     },
     lesson: 'payload-mission',
+  },
+  {
+    id: 'link',
+    title: 'Radio link',
+    goal: 'Check that telemetry and control reach the furthest point of the mission with margin to spare.',
+    route: () => ['link'],
+    status: (ctx) => {
+      const r = ctx.engineering.link();
+      if (!r) return 'todo';
+      if (errorsFrom(r)) return 'problem';
+      return r.checks.some((c) => c.severity === 'warning') ? 'started' : 'done';
+    },
+    lesson: 'radio-link-fusion',
   },
   {
     id: 'design-studio',

@@ -571,6 +571,123 @@ Always check the exported plan in the ground station.
 
 **Tests.** `tests/engineering/mission.test.mjs`.
 
-## 17. Planned models (not implemented)
+## 17. Radio link budget — `js/engineering/link.js` (Build 8)
 
-RF link budget and software-defined radio (Build 8); Micro Drone Laboratory (Build 8); computer vision and sensor fusion (Build 8); full nonlinear fixed-wing simulation with an autopilot (Build 10, digital twin). Each will be added to this document, with tests, before it is used.
+**Purpose.** Will the telemetry, control or video link reach the furthest point of the mission with margin to spare?
+
+**Radio.** Frequency and transmit power come from the project's telemetry radio, if it has one (Avionics parts), or from an illustrative radio class or your own values. Bandwidth, noise figure and the SNR needed to decode describe the receiver.
+
+**Path loss.** λ = c/f. The slant range is R = √(d² + (h_a − h_g)²).
+- Free space: FSPL = 20 log10(4πR/λ).
+- Two-ray over flat ground (reflection coefficient Γ = −1): L = FSPL − 20 log10|1 − e^(−j2πΔ/λ)|, with Δ = √(d² + (h_a + h_g)²) − R. It gives +6 dB peaks, deep nulls, and falls by 40 dB per decade beyond the last peak. The factor is limited to −60 dB.
+
+**Budget.**
+- P_rx = P_tx + G_a + G_g − L_c − L_path.
+- Noise floor N = −174 dBm/Hz + 10 log10 B + NF (thermal noise at 290 K).
+- Sensitivity S = N + SNR_req; margin M = P_rx − S; SNR = P_rx − N.
+- Shannon capacity C = B log2(1 + SNR) is the upper limit on the data rate.
+- Free-space range with a wanted fade margin M*: R_max = (λ/4π) 10^((P_tx + G − L_c − S − M*)/20), then limited by the radio horizon.
+
+**Geometry.**
+- Radio horizon (effective earth, k = 4/3): d_h = √(2kR_E h_g) + √(2kR_E h_a).
+- First Fresnel zone at mid-path: r₁ = √(λR/4). Clearance = (mean antenna height − earth bulge d²/(8kR_E)) / r₁, with 60 % wanted.
+
+**Distance checked.** The furthest line end-point of the mission plan from home, unless you enter a distance. The height is the mission height unless you enter one.
+
+**Educational SDR view.** Random BPSK, QPSK or 16-QAM symbols pass through additive white Gaussian noise at a chosen Es/N0 (seeded) and are decided by the nearest point. The page shows the constellation and the simulated symbol-error rate. Theory: Pb = Q(√(2Eb/N0)) for BPSK and QPSK, and ≈ 0.75 Q(√(0.8 Eb/N0)) for Gray-coded 16-QAM. erfc uses the Numerical Recipes Chebyshev fit (fractional error < 1.2 × 10⁻⁷).
+
+**Checks.**
+- LK-HOR-001: beyond the radio horizon (error).
+- LK-MARGIN-001: negative margin (error). LK-MARGIN-002: margin below the wanted fade margin.
+- LK-FRES-001: less than 60 % Fresnel clearance.
+- LK-EIRP-001: EIRP above 36 dBm (info: check permitted limits, e.g. WPC delicensing rules in India).
+
+**Limitations.** Flat ground; no terrain, buildings, foliage, airframe shadowing, antenna patterns, polarisation or interference. Real links are shorter; prove range on the ground and in flight.
+
+**Tests.** `tests/engineering/link.test.mjs`. They cover FSPL against the 32.44 dB form, the two-ray +6 dB peak and 40 dB/decade, the noise floor, the 4.12√h km horizon rule, erfc and Q reference values, the QPSK bit-error rate of 10⁻⁵ at 9.6 dB, Monte-Carlo agreement, and budget consistency.
+
+## 18. Micro drones and flapping wings — `js/engineering/micro.js` (Build 8)
+
+**Scaling of geometrically similar quadrotors.** Teaching model, with illustrative empirical fits.
+- Disc loading DL and battery share f_b are held fixed. Then A = W/DL and R = √(A/(4π)).
+- Tip speed: V_tip = √(DL/(ρ σ C_T/σ)), with σ = 0.1 and C_T/σ = 0.1. Chord c = σπR/2 (two blades). Re = ρ (0.75 V_tip) c / μ.
+- Figure of merit FM(Re) = 0.78 − 0.36/(1 + (Re/2·10⁴)^1.2). Motor efficiency η_m(P) = 0.88 − 0.33/√(1 + P/1.5 W) per motor. ESC efficiency 0.95.
+- Cell specific energy e_b = 180 Wh/kg · m_b/(m_b + 0.02 kg). Avionics power 0.3 W + 2 W/kg × m.
+- P = W^1.5/(√(2ρA) FM η_m η_esc) + P_av; t = f_b m e_b × 0.8 / P.
+
+**Your design.** The design is placed by its own mass and endurance (Propulsion & Energy). Its rotor Reynolds number comes from the hover rotor speed and the propeller diameter, with c ≈ 0.1 D.
+
+**Flapping wings.** Quasi-steady, after Ellington (1984). Stroke φ(t) = (Φ/2) sin 2πft, two rectangular wings, horizontal stroke plane.
+- ω = πfΦ; mean tip speed Ū = 2ΦfR; Re = Ū c/ν.
+- Mean lift needed: C_L = 6W/(ρ c ω² R³).
+- Induced power: P_ind = k W^1.5/√(2ρΦR²), k = 1.2 (actuator disc over the swept area).
+- Profile power: P_pro = ρ C_D,pro c ω³ R⁴/(3π), with C_D,pro = 7/√Re.
+- Inertial power is assumed to be returned by elastic storage.
+
+**Checks.**
+- MC-FLAP-001: C_L above 2.5 (error).
+- MC-FLAP-002: C_L above 1.2, so unsteady lift is needed (info).
+- MC-RE-001: rotor Re below 2·10⁴ (info).
+
+Only MC-RE checks and the design's rotor results enter the design review; the flapping study is a separate exercise.
+
+**Limitations.** Simplified models cannot validate insect-scale flight hardware. Leading-edge vortex, rotational lift, wake capture, wing flexibility and the inertial power of the actuator are not modelled.
+
+**Tests.** `tests/engineering/micro.test.mjs`.
+
+## 19. Sensor fusion — `js/engineering/fusion.js` (Build 8, simulation only)
+
+All sensor data come from a seeded generator (mulberry32 with Box–Muller, `random.js`), so the same settings always give the same result.
+
+**Attitude, one axis, 60 s at 100 Hz.**
+- Truth: θ = 0.3 sin 0.5t + 0.15 sin 1.7t, plus a 0.2 rad ramp at 40 s.
+- Gyro: g = θ̇ + b + n_g. Accelerometer: θ_a = θ + n_a, plus a half-sine disturbance of amplitude d between 20 and 25 s (linear acceleration).
+- Complementary filter: θ̂ = α(θ̂ + gΔt) + (1 − α)θ_a, with α = τ/(τ + Δt).
+- Kalman filter: state [θ, b], F = [[1, −Δt], [0, 1]], Q = diag(σ_g²Δt², 10⁻⁸Δt), R = σ_a² + (d/3)²/4.
+
+**Navigation, horizontal plane, 120 s at 50 Hz.**
+- Truth: 12 m/s with three turns. IMU: forward and lateral acceleration with noise and an uncorrected forward bias b_a; yaw rate with bias b_g, plus an optional step at 70 s. GNSS position (σ_p) and velocity (0.2 m/s) at f_GNSS, with an optional outage.
+- EKF state [p_x, p_y, v_x, v_y, ψ, b_g]. Accelerations are rotated by ψ. The Jacobian is ∂v/∂ψ = [−sinψ a_x − cosψ a_y, cosψ a_x − sinψ a_y]Δt and ∂ψ/∂b_g = −Δt. Updates use K = PHᵀ(HPHᵀ + R)⁻¹ and P = (I − KH)P, symmetrised.
+- The EKF starts from the first fix with a 10° heading error.
+- It is compared with GNSS only (hold the last fix) and dead reckoning (IMU only, perfect start).
+
+**Checks.**
+- FU-ATT-001: the complementary filter is as good as the Kalman filter (info).
+- FU-NAV-001: EKF drift above 20 m in the outage.
+
+**Limitations.** One axis for attitude, and 2-D navigation. No magnetometer, barometer or vertical channel. Gaussian white noise. The filters are teaching implementations, not flight software, and nothing here drives a physical control.
+
+**Tests.** `tests/engineering/fusion.test.mjs`.
+
+## 20. Perception: counting trees — `js/engineering/perception.js` (Build 8, simulation only)
+
+**Scene.**
+- Young tree crowns, diameter d_min…d_max, on a jittered grid with spacing s and about 8 % gaps.
+- Weeds (0.06–0.28 m) as distractors, n_w per tree.
+- Textured soil.
+- Values are a vegetation index from 0 to 1.
+- The plot side is clamp(400 × GSD, 12 m, 40 m).
+
+**Imaging.** Each pixel averages 3 × 3 sub-samples. Motion blur is a box filter of b pixels along track (from the Payload Laboratory), then Gaussian noise σ_n is added.
+
+**Detector** (classical and explainable):
+- threshold θ;
+- 4-connected components;
+- keep blobs with area between max(4, 0.6 A_min) and 2.5 A_max pixels, where A = πd²/(4 GSD²);
+- report the centroid.
+
+**Scoring.** Greedy matching within max(d/2, 1.5 GSD). Precision = TP/(TP + FP), recall = TP/(TP + FN), F1 = 2PR/(P + R). Pixels on target N = π d̄²/(4 GSD²).
+
+The GSD sweep (1–30 cm) shows recall falling below about 10 pixels per crown, and false detections where blurred weeds reach tree size. Detector time is measured with `performance.now()` in the browser and labelled *measured on this device*.
+
+**Checks.**
+- AI-GSD-001: fewer than 25 pixels on target.
+- AI-BLUR-001: blur above 1 px (info).
+
+**Limitations.** Synthetic imagery and a classical baseline, not a trained neural network. There are no shadows, perspective, overlapping crowns or real sensor colour. A neural-network inference demonstration follows in Build 9. Civilian use only.
+
+**Tests.** `tests/engineering/perception.test.mjs`.
+
+## 21. Planned models (not implemented)
+
+Neural-network perception demo, benign path planning (A*, RRT) and a safe reinforcement-learning exercise (Build 9); full nonlinear fixed-wing simulation with an autopilot and the digital twin (Build 10). Each will be added to this document, with tests, before it is used.

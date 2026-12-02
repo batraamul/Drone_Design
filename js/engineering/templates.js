@@ -14,6 +14,7 @@ import { defaultSounding, BALLOON_CATALOGUE, balloonAscent } from './sounding.js
 import { computeGeometry } from './geometry.js';
 import { defaultAerodynamics } from './aerodynamics.js';
 import { cameraEntry, defaultPayload } from './payload.js';
+import { defaultLink } from './link.js';
 
 const IN = 0.0254;
 
@@ -146,13 +147,17 @@ export function templateProject(id, { mass } = {}) {
     }
   }
   const requirements = Object.fromEntries(Object.entries(t.requirements).map(([k, v]) => [k, { value: v }]));
+  // Radio link: use the example telemetry radio.
+  const link = defaultLink();
+  const radio = components.items.find((i) => i.type === 'telemetry' && typeof i.specs?.frequency === 'number');
+  if (radio) Object.assign(link, { source: 'component', componentId: radio.id, presetId: null });
   return {
     name: t.name,
     category: t.category,
     application: t.application,
     description: `${t.summary} Started from the "${t.name}" example; all parts are illustrative.`,
     requirements,
-    modules: { configuration, components, propulsion, sounding, aerodynamics: defaultAerodynamics(configuration), payload },
+    modules: { configuration, components, propulsion, sounding, aerodynamics: defaultAerodynamics(configuration), payload, link },
   };
 }
 

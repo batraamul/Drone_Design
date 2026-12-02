@@ -1053,6 +1053,106 @@ export const LESSONS = Object.freeze([
       'Directorate General of Civil Aviation (India), Drone Rules 2021 and the Digital Sky airspace map.',
     ],
   },
+  {
+    id: 'radio-link-fusion',
+    title: 'Small drones, radio links and sensor fusion',
+    icon: 'antenna',
+    level: 'Systems',
+    minutes: 25,
+    summary: 'Why small drones fly for minutes, not hours; how far a radio reaches and why links drop; and how a drone combines noisy sensors into one good estimate.',
+    beginner: [
+      'Shrink a drone and it does not simply fly as long: small propellers work in relatively "thicker" air (low Reynolds number), small motors waste more power as heat, and small batteries store less energy per gram. A 30 g drone hovers for about 5 minutes; a 1 kg one for 20–30.',
+      'Insects and hummingbirds hover by flapping. Their wings need more lift than a normal wing can give, so they use a swirling vortex on the wing\'s leading edge. Simple models show the trend but cannot prove an insect-sized robot will fly.',
+      'A radio signal spreads out: every time the distance doubles, the received power drops to a quarter (−6 dB). The link works while the signal stays above what the receiver can hear (its sensitivity), with a margin for bad moments.',
+      'Near the ground the signal also bounces off it. The direct and the bounced signal can cancel, giving "dead spots" where the link drops even though you are close. Raising the antennas helps.',
+      'A gyroscope is smooth but drifts; an accelerometer does not drift but is noisy and is fooled when the drone accelerates. A filter blends them: trust the gyro over short times and the accelerometer over long times. GNSS and an IMU are blended the same way for position.',
+    ],
+    theory: [
+      'Rotor Reynolds number Re = ρ V c/μ at ¾ radius. Below about 2·10⁴ the figure of merit (ideal over real hover power) falls from about 0.7 to 0.4–0.5, because skin friction grows relative to lift.',
+      'Flapping hover (quasi-steady, Ellington): ω = πfΦ, C_L = 6W/(ρ c ω² R³), induced power P = k W^1.5/√(2ρΦR²), profile power P = ρ C_D,pro c ω³ R⁴/(3π), with C_D,pro ≈ 7/√Re.',
+      'Link budget in decibels: P_rx = P_tx + G_tx + G_rx − L_cable − L_path. Free-space loss L = 20 log10(4πd/λ). Noise floor N = −174 dBm/Hz + 10 log10 B + NF. Sensitivity S = N + SNR_required. Margin = P_rx − S; keep 10–20 dB.',
+      'Two-ray ground reflection gives a gain factor |1 − e^(−j2πΔ/λ)| between −∞ and +6 dB; far away the loss rises 40 dB per decade. The radio horizon is √(2kR h₁) + √(2kR h₂) with k = 4/3, and the first Fresnel zone r₁ = √(λd/4) should be 60 % clear.',
+      'Complementary filter: θ̂ = α(θ̂ + gΔt) + (1 − α)θ_acc. Kalman filter: predict x⁻ = F x, P⁻ = F P Fᵀ + Q; update K = P⁻Hᵀ(HP⁻Hᵀ + R)⁻¹, x = x⁻ + K(z − Hx⁻). An extended Kalman filter linearises a nonlinear model (here, rotating accelerations by the heading) with its Jacobian.',
+    ],
+    equations: [
+      { expression: 'FSPL = 20 log10(4π d / λ)', note: 'Free-space path loss in dB.' },
+      { expression: 'N = −174 + 10 log10 B + NF  (dBm)', note: 'Receiver noise floor.' },
+      { expression: 'M = P_tx + G_tx + G_rx − L_c − L_path − S', note: 'Link margin.' },
+      { expression: 'C_L = 6 W / (ρ c (π f Φ)² R³)', note: 'Lift coefficient a flapping wing needs to hover.' },
+      { expression: 'θ̂ = α (θ̂ + g Δt) + (1 − α) θ_acc', note: 'Complementary filter.' },
+      { expression: 'K = P Hᵀ (H P Hᵀ + R)⁻¹', note: 'Kalman gain.' },
+    ],
+    variables: [
+      { symbol: 'λ', meaning: 'Wavelength c/f', unit: 'm' },
+      { symbol: 'B, NF', meaning: 'Receiver bandwidth and noise figure', unit: 'Hz, dB' },
+      { symbol: 'Φ, f, R, c', meaning: 'Stroke amplitude, wingbeat frequency, wing length, chord', unit: 'rad, Hz, m, m' },
+      { symbol: 'α, τ', meaning: 'Complementary-filter blend and time constant', unit: '—, s' },
+      { symbol: 'P, Q, R', meaning: 'Estimate, process and measurement covariances', unit: '—' },
+    ],
+    example: () => {
+      const lambda = 299792458 / 866e6;
+      const fspl = 20 * Math.log10((4 * Math.PI * 5000) / lambda);
+      const noise = -174 + 10 * Math.log10(64e3) + 6;
+      const prx = 20 + 2 + 5 - 1 - fspl;
+      return {
+        title: 'A 100 mW, 866 MHz telemetry link at 5 km',
+        steps: [
+          `λ = c/f = ${n(lambda, 3)} m.`,
+          `Free-space loss at 5 km: 20 log10(4π × 5000 / ${n(lambda, 3)}) = ${n(fspl, 4)} dB.`,
+          `Received power: 20 dBm + 2 dBi + 5 dBi − 1 dB − ${n(fspl, 4)} dB = ${n(prx, 4)} dBm.`,
+          `Noise floor in 64 kHz with a 6 dB noise figure: −174 + ${n(10 * Math.log10(64e3), 3)} + 6 = ${n(noise, 4)} dBm; needing 3 dB SNR gives sensitivity ${n(noise + 3, 4)} dBm.`,
+          `Margin = ${n(prx - noise - 3, 3)} dB — plenty in free space, but a ground-reflection null or a banked antenna can take 20–30 dB.`,
+        ],
+      };
+    },
+    calculator: 'link',
+    practical: [
+      'Test the link range on the ground with the transmitter power turned down (range-check mode) before every flight.',
+      'Mount aircraft antennas away from carbon fibre, batteries and wiring, and vertical for vertical ground antennas.',
+      'Set link-loss failsafes (return or land) in the autopilot and test them.',
+      'Use only frequencies and powers permitted where you fly (in India, the WPC delicensed bands and limits).',
+      'Calibrate gyro bias at rest before take-off; isolate the flight controller from vibration.',
+    ],
+    mistakes: [
+      'Quoting a radio\'s "range" without the antennas, height and data rate it was measured with.',
+      'Mounting the ground antenna at 1 m: the Fresnel zone is blocked and ground-reflection nulls get deep.',
+      'Trusting the accelerometer\'s tilt during a hard acceleration or a coordinated turn.',
+      'Scaling a large drone\'s efficiency down to a 30 g design.',
+    ],
+    quiz: [
+      {
+        question: 'Doubling the distance in free space changes the received power by:',
+        options: ['−3 dB', '−6 dB', '−12 dB', '−20 dB'],
+        answer: 1,
+        explanation: 'FSPL = 20 log10(4πd/λ): twice the distance adds 20 log10 2 ≈ 6 dB of loss.',
+      },
+      {
+        question: 'Narrowing the receiver bandwidth from 1 MHz to 100 kHz lowers the noise floor by:',
+        options: ['1 dB', '3 dB', '10 dB', '20 dB'],
+        answer: 2,
+        explanation: 'N = −174 + 10 log10 B + NF: a tenth of the bandwidth is −10 dB (at the cost of data rate).',
+      },
+      {
+        question: 'A complementary filter trusts the gyro:',
+        options: ['Over long times', 'Over short times', 'Never', 'Only when the drone is still'],
+        answer: 1,
+        explanation: 'The gyro is smooth but drifts with its bias, so it is high-passed; the accelerometer is low-passed.',
+      },
+      {
+        question: 'Why does a 30 g quadrotor hover for a shorter time than a 1 kg one?',
+        options: ['Air is thinner for small drones', 'Low-Reynolds-number rotors, less efficient small motors and cells', 'Small drones are heavier per gram', 'Gravity is stronger at small scale'],
+        answer: 1,
+        explanation: 'Efficiency of rotors, motors and cells all fall at small size.',
+      },
+    ],
+    references: [
+      'C. P. Ellington, The aerodynamics of hovering insect flight, Phil. Trans. R. Soc. B 305 (1984).',
+      'F. Bohorquez and D. Pines, Rotor design for efficient hover of micro air vehicles (2003).',
+      'H. T. Friis, A note on a simple transmission formula, Proc. IRE (1946); ITU-R P.526 (diffraction and Fresnel zones).',
+      'R. Mahony, T. Hamel, J.-M. Pflimlin, Nonlinear complementary filters on SO(3), IEEE TAC (2008).',
+      'P. D. Groves, Principles of GNSS, Inertial and Multisensor Integrated Navigation Systems.',
+    ],
+  },
 ]);
 
 export const LEARNING_PATHS = Object.freeze([
@@ -1061,14 +1161,14 @@ export const LEARNING_PATHS = Object.freeze([
   { title: 'Electronics, flight controllers and avionics', lessons: ['avionics-power-interfaces'], status: 'available' },
   { title: 'Propulsion, motors and batteries', lessons: ['propulsion-energy'], status: 'available' },
   { title: 'Stratospheric sounding and glide-sondes', lessons: ['balloon-glidesonde'], status: 'available' },
-  { title: 'RF links and software-defined radio', build: 7 },
+  { title: 'RF links and software-defined radio', lessons: ['radio-link-fusion'], status: 'available' },
   { title: 'Aerodynamics and structures', lessons: ['aerodynamics-stability', 'structures-sizing'], status: 'available' },
   { title: 'Flight dynamics and control', lessons: ['mass-balance-dynamics'], status: 'available' },
   { title: 'Payloads and mission planning', lessons: ['payload-mission'], status: 'available' },
-  { title: 'Computer vision and sensor fusion', build: 8 },
+  { title: 'Computer vision and sensor fusion', lessons: ['radio-link-fusion'], status: 'available' },
   { title: 'Navigation, autonomy and edge AI', build: 9 },
   { title: 'Digital twins', build: 10 },
-  { title: 'Micro aerial vehicles', build: 8 },
+  { title: 'Micro aerial vehicles', lessons: ['radio-link-fusion'], status: 'available' },
 ]);
 
 export function getLesson(id) {

@@ -46,6 +46,10 @@ export const DIMENSIONS = Object.freeze({
   kinematicViscosity: { si: 'm²/s', label: 'Kinematic viscosity', units: { 'm²/s': 1, 'mm²/s': 1e-6 } },
   motorConstant: { si: 'rpm/V', label: 'Motor velocity constant', units: { 'rpm/V': 1 } },
   temperatureDifference: { si: 'ΔK', label: 'Temperature difference', units: { 'ΔK': 1, 'Δ°C': 1 } },
+  level: { si: 'dB', label: 'Ratio in decibels', units: { dB: 1, dBi: 1 } },
+  powerLevel: { si: 'dBm', label: 'Power level', units: { dBm: 1 } },
+  dataRate: { si: 'bit/s', label: 'Data rate', units: { 'bit/s': 1, 'kbit/s': 1e3, 'Mbit/s': 1e6 } },
+  specificPower: { si: 'W/kg', label: 'Power per mass', units: { 'W/kg': 1 } },
   dimensionless: { si: '1', label: 'Dimensionless', units: { 1: 1, '%': 0.01 } },
 });
 

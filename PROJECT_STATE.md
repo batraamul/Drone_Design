@@ -4,8 +4,8 @@ Single source of truth for where development stands. Read this at the start of e
 
 | Item | State |
 |---|---|
-| Current build | **Build 7 — Payload Laboratory and Mission Planner: complete** (Builds 1–6 complete; Build 13 started early) |
-| Application version | 0.8.0 (Build 7) |
+| Current build | **Build 8 — Micro drones, radio links, sensor fusion and perception: complete** (Builds 1–7 complete; Build 13 started early) |
+| Application version | 0.9.0 (Build 8) |
 | Licence | Apache-2.0 (LICENSE, NOTICE, CITATION.cff) since v0.4.0 |
 | Repository | `batraamul/Drone_Design` — was empty at inspection (2026-11-21); nothing to preserve |
 | Current commit | Build 1 on `main`, pushed 2026-11-22; GitHub Actions "Test and build" job passed on GitHub |
@@ -53,7 +53,7 @@ Single source of truth for where development stands. Read this at the start of e
   - battery current, power and life.
 
   Checks AV-PWR-000…008, AV-IF-001…004 and AV-DATA-001/002 feed the shared design review (store node `electrical`).
-- Avionics Laboratory (partial: link budget and SDR in Build 8): toolbar (library, custom, example set), block diagram, component editors, connections, power-budget table with utilisation bars, compatibility checks.
+- Avionics Laboratory (link budget and SDR view in the Radio Link Laboratory since Build 8): toolbar (library, custom, example set), block diagram, component editors, connections, power-budget table with utilisation bars, compatibility checks.
 - Component Library (partial: motors and propellers in Build 4): search and type filter, specification summaries, add to project.
 - Lesson "Avionics power budgets, regulators and logic levels" with a regulator and battery-life calculator; 7 new glossary terms.
 - Licence: Apache-2.0 with NOTICE and CITATION.cff. Roadmap extended with Builds 13 (stratospheric sounding), 14 (defence-style assurance, civilian scope) and 15 (open publication). The Stratospheric Sounding Lab appears as a planned module (21 navigation entries).
@@ -160,9 +160,27 @@ Single source of truth for where development stands. Read this at the start of e
   Checks MS-*.
 - Schema v8 (`modules.payload`, `modules.mission`); survey-quad and mapping-wing examples carry cameras; 13-step design flow; lesson "Payloads and mission planning" with a GSD calculator; 7 new formulas (57 in all).
 
+## Completed (v0.9.0 — Build 8)
+
+- **Radio Link Laboratory** (`js/engineering/link.js`, page `js/modules/link.js`, route `link`, new navigation entry):
+  - parts-list radio, illustrative radio classes or own values;
+  - free-space and two-ray path loss, noise floor, sensitivity, margin, free-space range with fade margin, radio horizon, Fresnel clearance, Shannon capacity;
+  - the furthest mission point is checked automatically; margin-against-distance chart and budget table;
+  - educational SDR view (BPSK/QPSK/16-QAM constellation, simulated symbol errors against theory).
+
+  Checks LK-*. New design-flow step "Radio link" (14 steps).
+- **Micro Drone Laboratory** (`js/engineering/micro.js`, page `js/modules/micro-lab.js`; now partial): scaling curve of hover time against mass with the design placed on it, rotor Reynolds number and figure of merit, quasi-steady flapping-wing hover (C_L needed, induced and profile power). Checks MC-*.
+- **AI & Autonomous Intelligence Lab** (pages `js/modules/ai-lab.js`; now partial):
+  - sensor fusion (`fusion.js`): attitude with gyro only, complementary and Kalman filters; navigation with GNSS only, dead reckoning and a 6-state EKF, GNSS outage and gyro bias step;
+  - perception (`perception.js`): synthetic orchard, classical crown detector, precision/recall/F1 against GSD, using the Payload camera's GSD and blur.
+
+  Simulation only, seeded and repeatable.
+- Shared seeded random generator and erfc (`random.js`); decibel, data-rate and W/kg units; log-scale chart axes.
+- Schema v9 (`modules.micro`, `modules.link`, `modules.ai`); lesson "Small drones, radio links and sensor fusion" with a link-budget calculator; 11 new formulas (68 in all).
+
 ## Pending modules
 
-Avionics link budget and SDR (Build 8) · Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory (Build 8) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · AI & Autonomous Intelligence Lab (Builds 8–10) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
+Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · AI & Autonomous Intelligence Lab remainder: neural perception, path planning, safe RL, maintenance and edge estimates (Build 9), digital twin (Build 10) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
 
 ## Known issues and limitations
 
@@ -178,6 +196,9 @@ Avionics link budget and SDR (Build 8) · Aerodynamics remainder: vortex lattice
 - Structures: round tubes and beam theory only; no torsion, joints, skins or buckling.
 - Mission planning: flat earth near the area, constant wind, no terrain following or obstacles; exported plans must be checked in the ground station. Forecast wind is model data.
 - Payload: pinhole nadir camera; no gimbal, lens distortion or rolling-shutter model.
+- Radio link: flat ground, no terrain, airframe shadowing, antenna patterns or interference.
+- Micro lab: illustrative empirical fits; quasi-steady flapping model only.
+- AI lab: synthetic data and teaching filters/detectors; perception recomputes in about 0.5 s on each change.
 - Component data merges as one unit in Drive sync: if two devices edit components at the same time, the later edit set wins. Other project fields still merge field by field.
 - When a Drive merge combines a category change with a layout edit from another device, the Architecture page asks for a layout. This is handled, but the user has to choose one.
 - Projects are per browser and per origin (hosted site vs. localhost); move them with backups.
@@ -207,4 +228,4 @@ Avionics link budget and SDR (Build 8) · Aerodynamics remainder: vortex lattice
 
 ## Next exact task
 
-**Build 8, task 1:** Micro Drone Laboratory: low-Reynolds-number propellers, small-motor scaling and indoor flight time. Then the RF link budget. See `docs/roadmap.md` (Build 8 plan).
+**Build 9, task 1:** Neural-network perception demo in the browser, compared with the Build 8 classical baseline. Then benign path planning, a safe RL exercise and predictive maintenance. See `docs/roadmap.md` (Build 9 plan).

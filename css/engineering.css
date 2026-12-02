@@ -1617,3 +1617,24 @@ line.view2d__rotor--cruise {
 .plan__wind path { stroke: var(--accent-3, #3b82f6); stroke-width: 3; }
 .plan__wind circle { fill: var(--accent-3, #3b82f6); }
 .plan__scale path { stroke: var(--text-2); stroke-width: 2; }
+
+/* ==== Build 8: Radio Link, Micro Drone and AI labs ======================================= */
+.stat--danger { border-color: var(--danger); }
+.stat--danger .stat__value { color: var(--danger); }
+.stat--danger::before { background: var(--danger); }
+.budget { max-width: 420px; align-self: start; }
+.budget caption { text-align: left; font-weight: 600; color: var(--text-2); padding-bottom: 6px; }
+.budget__total--bad td { color: var(--danger); font-weight: 700; }
+.budget__total--warn td { color: var(--warn); font-weight: 700; }
+.iq { margin: 0; display: grid; gap: 4px; max-width: 300px; }
+.iq svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
+.iq__axis { stroke: var(--line); }
+.iq__pt { fill: var(--accent); opacity: 0.55; }
+.iq__pt--err { fill: var(--danger); opacity: 0.9; }
+.iq__ref { fill: none; stroke: var(--text-1); stroke-width: 1.5; }
+.iq__label { font: 600 11px var(--font-mono); fill: var(--text-3); }
+.ai-figure { margin: 0; display: grid; gap: 4px; max-width: 380px; }
+.ai-photo { width: 100%; max-width: 360px; height: auto; aspect-ratio: 1; border: 1px solid var(--line); border-radius: var(--radius); image-rendering: pixelated; background: var(--bg-1); }
+.section-title { margin: 20px 0 8px; font-size: 1.05rem; font-weight: 650; color: var(--text-1); }
+.check-field { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.check-field input { width: 18px; height: 18px; accent-color: var(--accent); }

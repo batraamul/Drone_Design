@@ -37,7 +37,16 @@ function formatTick(value) {
  *          marker?: [number, number], width?: number, height?: number, xDomain?: [number, number], yDomain?: [number, number],
  *          tone?: 'accent'|'secondary'}} options
  */
-export function lineChart({ points, xLabel, yLabel, title, description, marker, width = 360, height = 260, xDomain, yDomain, tone = 'accent', extra = [], label = null }) {
+export function lineChart({ points, xLabel, yLabel, title, description, marker, width = 360, height = 260, xDomain, yDomain, tone = 'accent', extra = [], label = null, xLog = false }) {
+  if (xLog) {
+    // Plot log10(x) and label the ticks with powers of ten.
+    const lx = (pts) => pts.filter((p) => p[0] > 0).map((p) => [Math.log10(p[0]), p[1]]);
+    return drawLineChart({ points: lx(points), xLabel, yLabel, title, description, marker: marker && marker[0] > 0 ? [Math.log10(marker[0]), marker[1]] : undefined, width, height, xDomain: xDomain ? xDomain.map(Math.log10) : undefined, yDomain, tone, extra: extra.map((e) => ({ ...e, points: lx(e.points) })), label, xTickFormat: (t) => formatTick(10 ** t), xIntegerTicks: true });
+  }
+  return drawLineChart({ points, xLabel, yLabel, title, description, marker, width, height, xDomain, yDomain, tone, extra, label });
+}
+
+function drawLineChart({ points, xLabel, yLabel, title, description, marker, width, height, xDomain, yDomain, tone, extra, label, xTickFormat = formatTick, xIntegerTicks = false }) {
   const margin = { top: 28, right: 16, bottom: 44, left: 56 };
   const innerW = width - margin.left - margin.right;
   const innerH = height - margin.top - margin.bottom;
@@ -46,7 +55,7 @@ export function lineChart({ points, xLabel, yLabel, title, description, marker, 
   const ys = all.map((p) => p[1]);
   const [x0, x1] = xDomain ?? [Math.min(...xs), Math.max(...xs)];
   const [y0, y1] = yDomain ?? [Math.min(...ys), Math.max(...ys)];
-  const xTicks = niceTicks(x0, x1, 4);
+  const xTicks = xIntegerTicks ? Array.from({ length: Math.floor(x1) - Math.ceil(x0) + 1 }, (_, i) => Math.ceil(x0) + i) : niceTicks(x0, x1, 4);
   const yTicks = niceTicks(y0, y1, 5);
   const xMin = Math.min(x0, xTicks[0] ?? x0);
   const xMax = Math.max(x1, xTicks.at(-1) ?? x1);
@@ -74,7 +83,7 @@ export function lineChart({ points, xLabel, yLabel, title, description, marker, 
         'g',
         { class: 'chart__tick' },
         s('line', { class: 'chart__grid', x1: sx(tick), x2: sx(tick), y1: margin.top, y2: margin.top + innerH }),
-        s('text', { class: 'chart__label', x: sx(tick), y: margin.top + innerH + 16, 'text-anchor': 'middle' }, formatTick(tick)),
+        s('text', { class: 'chart__label', x: sx(tick), y: margin.top + innerH + 16, 'text-anchor': 'middle' }, xTickFormat(tick)),
       ),
     ),
     s('rect', { class: 'chart__frame', x: margin.left, y: margin.top, width: innerW, height: innerH }),

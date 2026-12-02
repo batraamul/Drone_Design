@@ -23,6 +23,13 @@ import { emptyMassProperties, sanitizeMassProperties, validateMassProperties } f
 import { defaultDynamics, sanitizeDynamics, validateDynamics } from './engineering/dynamics.js';
 import { defaultPayload, sanitizePayload, validatePayload } from './engineering/payload.js';
 import { defaultMission, sanitizeMission, validateMission } from './engineering/mission.js';
+import { defaultMicro, sanitizeMicro, validateMicro } from './engineering/micro.js';
+import { defaultLink, sanitizeLink, validateLink } from './engineering/link.js';
+import { defaultFusion, sanitizeFusion, validateFusion } from './engineering/fusion.js';
+import { defaultPerception, sanitizePerception, validatePerception } from './engineering/perception.js';
+
+export const defaultAi = () => ({ fusion: defaultFusion(), perception: defaultPerception() });
+const sanitizeAi = (ai) => ({ fusion: sanitizeFusion(ai?.fusion), perception: sanitizePerception(ai?.perception) });
 
 /** Starting propulsion data for a configuration: closest illustrative motor/propeller, size-scaled structure estimate. */
 export function defaultPropulsionFor(configuration) {
@@ -32,8 +39,8 @@ export function defaultPropulsionFor(configuration) {
   return defaultPropulsion(configuration, { ...DEFAULT_SETTINGS, structureMass });
 }
 
-/** Schema history: 1 = Build 1 (requirements, notes); 2 = Build 2 (modules.configuration); 3 = Build 3 (modules.components); 4 = Build 4 (modules.propulsion); 5 = balloon glide-sonde mission (modules.sounding); 6 = Build 5 (modules.aerodynamics, modules.structures, modules.formulas); 7 = Build 6 (modules.massProperties, modules.dynamics, propulsion.cruise); 8 = Build 7 (modules.payload, modules.mission). */
-export const PROJECT_SCHEMA_VERSION = 8;
+/** Schema history: 1 = Build 1 (requirements, notes); 2 = Build 2 (modules.configuration); 3 = Build 3 (modules.components); 4 = Build 4 (modules.propulsion); 5 = balloon glide-sonde mission (modules.sounding); 6 = Build 5 (modules.aerodynamics, modules.structures, modules.formulas); 7 = Build 6 (modules.massProperties, modules.dynamics, propulsion.cruise); 8 = Build 7 (modules.payload, modules.mission); 9 = Build 8 (modules.micro, modules.link, modules.ai). */
+export const PROJECT_SCHEMA_VERSION = 9;
 
 export const PROJECT_CATEGORIES = Object.freeze([
   {
@@ -176,7 +183,7 @@ export function createProject(init = {}, { now = new Date(), id } = {}) {
     notes: [],
     modules: (() => {
       const configuration = defaultConfiguration(category);
-      return { configuration, components: emptyComponents(), propulsion: defaultPropulsionFor(configuration), sounding: { ...defaultSounding(), enabled: false }, aerodynamics: defaultAerodynamics(configuration), structures: defaultStructures(), formulas: emptyFormulas(), massProperties: emptyMassProperties(), dynamics: defaultDynamics(), payload: defaultPayload(), mission: defaultMission() };
+      return { configuration, components: emptyComponents(), propulsion: defaultPropulsionFor(configuration), sounding: { ...defaultSounding(), enabled: false }, aerodynamics: defaultAerodynamics(configuration), structures: defaultStructures(), formulas: emptyFormulas(), massProperties: emptyMassProperties(), dynamics: defaultDynamics(), payload: defaultPayload(), mission: defaultMission(), micro: defaultMicro(), link: defaultLink(), ai: defaultAi() };
     })(),
     createdAt: iso,
     updatedAt: iso,
@@ -270,6 +277,13 @@ export function validateProject(doc) {
     for (const message of validateDynamics(doc.modules.dynamics)) error('modules.dynamics', message);
     for (const message of validatePayload(doc.modules.payload)) error('modules.payload', message);
     for (const message of validateMission(doc.modules.mission)) error('modules.mission', message);
+    for (const message of validateMicro(doc.modules.micro)) error('modules.micro', message);
+    for (const message of validateLink(doc.modules.link)) error('modules.link', message);
+    if (!doc.modules.ai || typeof doc.modules.ai !== 'object') error('modules.ai', 'modules.ai must be an object');
+    else {
+      for (const message of validateFusion(doc.modules.ai.fusion)) error('modules.ai', message);
+      for (const message of validatePerception(doc.modules.ai.perception)) error('modules.ai', message);
+    }
   }
   if (!isIsoDate(doc.createdAt)) error('createdAt', 'Invalid creation date');
   if (!isIsoDate(doc.updatedAt)) error('updatedAt', 'Invalid modification date');
@@ -357,6 +371,9 @@ export function sanitizeProject(input, { now = new Date() } = {}) {
   base.modules.dynamics = sanitizeDynamics(base.modules.dynamics);
   base.modules.payload = sanitizePayload(base.modules.payload);
   base.modules.mission = sanitizeMission(base.modules.mission);
+  base.modules.micro = sanitizeMicro(base.modules.micro);
+  base.modules.link = sanitizeLink(base.modules.link);
+  base.modules.ai = sanitizeAi(base.modules.ai);
   if (isIsoDate(source.createdAt)) base.createdAt = source.createdAt;
   if (isIsoDate(source.updatedAt)) base.updatedAt = source.updatedAt;
   base.deletedAt = null;
@@ -421,6 +438,13 @@ export const MIGRATIONS = Object.freeze({
   7: (doc) => {
     const modules = isPlainObject(doc.modules) ? doc.modules : {};
     return { ...doc, modules: { ...modules, payload: sanitizePayload(modules.payload), mission: sanitizeMission(modules.mission) } };
+  },
+  /** 8 → 9: add the Micro Drone Laboratory, the radio link (using the project's telemetry radio if it has one) and the AI lab settings. */
+  8: (doc) => {
+    const modules = isPlainObject(doc.modules) ? doc.modules : {};
+    const link = sanitizeLink(modules.link);
+    if (!isPlainObject(modules.link) && (modules.components?.items ?? []).some((c) => c?.type === 'telemetry' && typeof c.specs?.frequency === 'number')) link.source = 'component';
+    return { ...doc, modules: { ...modules, micro: sanitizeMicro(modules.micro), link, ai: sanitizeAi(modules.ai) } };
   },
 });
 

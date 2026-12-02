@@ -661,6 +661,48 @@ function gsdCalculator() {
   );
 }
 
+function linkCalculator() {
+  const state = { f: '866', p: '20', gt: '2', gr: '5', lc: '1', d: '5', b: '64', nf: '6', snr: '3' };
+  const ids = Object.fromEntries(Object.keys(state).map((k) => [k, nextId('lkc')]));
+  const output = h('div', { class: 'calc__output', 'aria-live': 'polite' });
+  const update = () => {
+    const v = Object.fromEntries(Object.entries(state).map(([k, x]) => [k, parseNumber(x)]));
+    if (Object.values(v).some((x) => x.error || x.value === null) || v.f.value <= 0 || v.d.value <= 0 || v.b.value <= 0 || v.nf.value < 0) {
+      output.replaceChildren(h('p', { class: 'field__error' }, 'Enter a positive frequency, distance and bandwidth, and a noise figure of 0 dB or more.'));
+      return;
+    }
+    const lambda = 299792458 / (v.f.value * 1e6);
+    const fspl = 20 * Math.log10((4 * Math.PI * v.d.value * 1000) / lambda);
+    const prx = v.p.value + v.gt.value + v.gr.value - v.lc.value - fspl;
+    const noise = -174 + 10 * Math.log10(v.b.value * 1000) + v.nf.value;
+    const sens = noise + v.snr.value;
+    const margin = prx - sens;
+    const range = (lambda / (4 * Math.PI)) * 10 ** ((v.p.value + v.gt.value + v.gr.value - v.lc.value - sens - 10) / 20);
+    output.replaceChildren(
+      resultTable(
+        [
+          ['Free-space path loss', `${n(fspl, 4)} dB`, 'FSPL = 20 log10(4π d / λ)'],
+          ['Received power', `${n(prx, 4)} dBm`, 'P_rx = P_tx + G_t + G_r − L_c − FSPL'],
+          ['Noise floor', `${n(noise, 4)} dBm`, 'N = −174 + 10 log10 B + NF'],
+          ['Sensitivity', `${n(sens, 4)} dBm`, 'S = N + SNR_req'],
+          ['Margin', `${n(margin, 3)} dB`, 'M = P_rx − S'],
+          ['Free-space range with 10 dB margin', `${n(range / 1000, 3)} km`, 'd = (λ/4π) 10^((P_tx + G − L_c − S − 10)/20)'],
+        ],
+        'Link budget',
+      ),
+    );
+  };
+  const make = (key, label, unit) => field({ id: ids[key], label, control: numberInput({ id: ids[key], value: state[key], label, unit, onInput: (x) => { state[key] = x; update(); } }) });
+  update();
+  return h(
+    'div',
+    { class: 'calc' },
+    h('div', { class: 'calc__inputs' }, make('f', 'Frequency', 'MHz'), make('p', 'Transmit power', 'dBm'), make('gt', 'Transmit antenna gain', 'dBi'), make('gr', 'Receive antenna gain', 'dBi'), make('lc', 'Cable loss', 'dB'), make('d', 'Distance', 'km'), make('b', 'Bandwidth', 'kHz'), make('nf', 'Noise figure', 'dB'), make('snr', 'SNR needed', 'dB')),
+    output,
+    h('p', { class: 'calc__note' }, 'Free space, clear line of sight. Defaults: a 100 mW sub-GHz telemetry radio at 5 km. The Radio Link Laboratory adds ground reflection, horizon and Fresnel zone.'),
+  );
+}
+
 export const WIDGETS = Object.freeze({
   uncertainty: uncertaintyCalculator,
   units: unitConverter,
@@ -674,4 +716,5 @@ export const WIDGETS = Object.freeze({
   beam: beamCalculator,
   cg: cgCalculator,
   gsd: gsdCalculator,
+  link: linkCalculator,
 });

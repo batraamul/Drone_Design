@@ -2,11 +2,11 @@
 
 All engineering quantities are stored in **SI units**. Every document carries a schema version so it can be migrated forward.
 
-## 1. Project document (schema version 8)
+## 1. Project document (schema version 9)
 
 | Field | Type | Description |
 |---|---|---|
-| `schemaVersion` | integer | Document schema version (currently 8; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7) |
+| `schemaVersion` | integer | Document schema version (currently 9; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8) |
 | `id` | string `prj_…` | Stable project identifier |
 | `revision` | integer | Persistence revision; increments on every save; used for conflict detection |
 | `name` | string ≤ 120 | Project name |
@@ -125,6 +125,24 @@ The 5→6 migration picks an aerofoil preset for the layout: MH 45 for flying wi
 - `speed: null` uses the cruise-speed target; `heading: null` follows the longest polygon edge (or the rectangle's long side).
 - A polygon needs 3–200 points; otherwise the area falls back to the rectangle.
 - The 7→8 migration adds both modules with defaults (no camera, a 300 m × 400 m rectangle).
+
+### Micro Drone Laboratory (`modules.micro`, schema 9)
+
+`{ scaling: { batteryFraction, discLoading: Pa }, flapping: { mass: kg, wingLength: m, chord: m, frequency: Hz, amplitude: rad }, presetId: string | null }`
+
+### Radio link (`modules.link`, schema 9)
+
+`{ source: 'manual' | 'component', componentId: string | null, presetId: string | null, model: 'free-space' | 'two-ray', modulation: 'bpsk' | 'qpsk' | 'qam16', settings: { frequency: Hz, txPower: dBm, txGain: dBi, rxGain: dBi, cableLoss: dB, bandwidth: Hz, noiseFigure: dB, requiredSnr: dB, groundHeight: m, fadeMargin: dB, distance: m | null, altitude: m | null } }`
+
+- With `source: 'component'`, frequency and transmit power come from the telemetry part `componentId` (or the first telemetry part with a frequency).
+- `distance: null` checks the furthest mission point; `altitude: null` uses the mission height.
+- Decibel quantities are stored as plain numbers in their decibel unit.
+
+### AI lab (`modules.ai`, schema 9)
+
+`{ fusion: { seed, attitude: { gyroNoise: rad/s, gyroBias: rad/s, accelNoise: rad, burst: rad, tau: s }, nav: { gnssNoise: m, gnssRate: Hz, accelNoise: m/s², accelBias: m/s², gyroBias: rad/s, biasStep: rad/s, outageStart: s, outageLength: s, useVelocity: boolean } }, perception: { crownMin: m, crownMax: m, spacing: m, noise, threshold, weeds, seed } }`
+
+The 8→9 migration adds all three with defaults. A project whose parts list has a telemetry radio with a frequency is linked to it.
 
 ### Your formulas (`modules.formulas`, schema 6)
 
