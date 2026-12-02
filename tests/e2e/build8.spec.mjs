@@ -78,6 +78,7 @@ test('AI lab: fusion results respond to an outage; perception uses the camera GS
   await len.fill('0');
   await len.press('Enter');
   await expect(page.locator('.stat', { hasText: 'EKF worst error in the outage' })).toHaveCount(0);
+  await go(page, '#/ai-lab?tab=perception');
   await expect(page.locator('.view')).toContainText('Using the Payload Laboratory camera');
   await expect(page.locator('canvas.ai-photo')).toBeVisible();
   await expect(stat(page, 'F1 score')).not.toHaveText('—');

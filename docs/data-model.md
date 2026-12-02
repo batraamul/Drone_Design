@@ -2,11 +2,11 @@
 
 All engineering quantities are stored in **SI units**. Every document carries a schema version so it can be migrated forward.
 
-## 1. Project document (schema version 9)
+## 1. Project document (schema version 10)
 
 | Field | Type | Description |
 |---|---|---|
-| `schemaVersion` | integer | Document schema version (currently 9; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8) |
+| `schemaVersion` | integer | Document schema version (currently 10; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8, 10 = Build 9) |
 | `id` | string `prj_…` | Stable project identifier |
 | `revision` | integer | Persistence revision; increments on every save; used for conflict detection |
 | `name` | string ≤ 120 | Project name |
@@ -143,6 +143,15 @@ The 5→6 migration picks an aerofoil preset for the layout: MH 45 for flying wi
 `{ fusion: { seed, attitude: { gyroNoise: rad/s, gyroBias: rad/s, accelNoise: rad, burst: rad, tau: s }, nav: { gnssNoise: m, gnssRate: Hz, accelNoise: m/s², accelBias: m/s², gyroBias: rad/s, biasStep: rad/s, outageStart: s, outageLength: s, useVelocity: boolean } }, perception: { crownMin: m, crownMax: m, spacing: m, noise, threshold, weeds, seed } }`
 
 The 8→9 migration adds all three with defaults. A project whose parts list has a telemetry radio with a frequency is linked to it.
+
+Schema 10 (Build 9) adds to `modules.ai`:
+- `network`: `{ hidden, epochs, learningRate, trainingScenes, seed }` for the learned detector;
+- `planning`: `{ width: m, height: m, zones, zoneRadius: m, buffer: m, cell: m, rrtStep: m, rrtIterations, seed }`, with at most 250 000 grid cells;
+- `rl`: `{ episodes, alpha, gamma, epsilon, wind, seed }`;
+- `health`: `{ flights, wearStart, wearRate, noise, training, fade, seed }`;
+- `edge`: `{ gmac, rate: Hz, megapixels }`.
+
+The 9→10 migration fills them with defaults.
 
 ### Your formulas (`modules.formulas`, schema 6)
 

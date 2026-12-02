@@ -703,6 +703,45 @@ function linkCalculator() {
   );
 }
 
+function mlpCalculator() {
+  const state = { layers: '7, 8, 8, 1', regions: '200', gops: '10' };
+  const ids = Object.fromEntries(Object.keys(state).map((k) => [k, nextId('mlp')]));
+  const output = h('div', { class: 'calc__output', 'aria-live': 'polite' });
+  const update = () => {
+    const sizes = state.layers.split(/[,\s]+/).filter(Boolean).map(Number);
+    const reg = parseNumber(state.regions);
+    const g = parseNumber(state.gops);
+    if (sizes.length < 2 || sizes.some((x) => !Number.isInteger(x) || x < 1 || x > 100000) || reg.error || reg.value === null || reg.value < 0 || g.error || g.value === null || g.value <= 0) {
+      output.replaceChildren(h('p', { class: 'field__error' }, 'Enter layer sizes as whole numbers separated by commas (at least two), and positive regions and throughput.'));
+      return;
+    }
+    let params = 0;
+    let macs = 0;
+    for (let i = 1; i < sizes.length; i++) { params += sizes[i - 1] * sizes[i] + sizes[i]; macs += sizes[i - 1] * sizes[i]; }
+    const ops = 2 * macs * reg.value;
+    output.replaceChildren(
+      resultTable(
+        [
+          ['Weights and biases', `${params.toLocaleString('en')}`, 'Σ (n_in n_out + n_out)'],
+          ['Multiply-accumulates per input', `${macs.toLocaleString('en')}`, 'Σ n_in n_out'],
+          ['Memory at 32-bit floats', `${n((params * 4) / 1024, 3)} KiB`, '4 bytes per parameter'],
+          ['Time for all regions', `${n((ops / (g.value * 1e9)) * 1e6, 3)} µs`, 't = 2 MAC N / R'],
+        ],
+        'Network size',
+      ),
+    );
+  };
+  const make = (key, label, unit, text = false) => field({ id: ids[key], label, control: text ? (() => { const el = h('input', { id: ids[key], type: 'text', value: state[key], class: 'input', inputmode: 'numeric' }); el.addEventListener('input', () => { state[key] = el.value; update(); }); return el; })() : numberInput({ id: ids[key], value: state[key], label, unit, onInput: (x) => { state[key] = x; update(); } }) });
+  update();
+  return h(
+    'div',
+    { class: 'calc' },
+    h('div', { class: 'calc__inputs' }, make('layers', 'Layer sizes (input, hidden…, output)', '', true), make('regions', 'Inputs per frame', ''), make('gops', 'Sustained throughput', 'GOPS')),
+    output,
+    h('p', { class: 'calc__note' }, 'Fully connected layers. Defaults: the Build 9 tree detector (7–8–8–1) on 200 regions per photo.'),
+  );
+}
+
 export const WIDGETS = Object.freeze({
   uncertainty: uncertaintyCalculator,
   units: unitConverter,
@@ -717,4 +756,5 @@ export const WIDGETS = Object.freeze({
   cg: cgCalculator,
   gsd: gsdCalculator,
   link: linkCalculator,
+  mlp: mlpCalculator,
 });

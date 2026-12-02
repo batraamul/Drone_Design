@@ -31,7 +31,13 @@ Hosted app (after deployment): **https://batraamul.github.io/Drone_Design/**
 - **Mission Planner** (Build 7) — survey a rectangle or a pasted polygon: flight lines from the camera, wind (with forecast wind), time, energy, flights needed and photos; export a QGroundControl plan or KML.
 - **Radio Link Laboratory** (Build 8) — will telemetry reach the whole mission? Path loss with ground reflection, margin, range, radio horizon and Fresnel zone, plus a software-defined-radio constellation view.
 - **Micro Drone Laboratory** (Build 8) — why small drones fly for less time (rotor Reynolds number, motor and cell scaling) and how flapping wings hover. Teaching models only.
-- **AI & Autonomous Intelligence Lab** (Build 8, simulation only) — complementary filter, Kalman filter and EKF on simulated IMU/GNSS data with outages and faults; tree counting on synthetic imagery against camera resolution.
+- **AI & Autonomous Intelligence Lab** (Builds 8–9, simulation only) — six tabs:
+  - sensor fusion: complementary filter, Kalman filter and EKF with outages and faults;
+  - perception: tree counting with a classical detector and a neural network trained in the browser;
+  - path planning: A*, Dijkstra, RRT and RRT* around no-fly zones;
+  - safe learning: Q-learning with a safety shield;
+  - health monitoring: motor-wear alarms and battery remaining life;
+  - edge computing: will a model run on board?
 - **OpenVSP export** — a `.vspscript` that rebuilds the geometry in OpenVSP for VSPAERO analysis.
 - **Formula Library** (Build 5) — every built-in equation with a calculator and links to its code, test and reference; add, change and delete your own unit-checked formulas that use any design value and appear in the review and summary ([procedure](docs/formulas.md)).
 - **Design flow and Design Summary** — fourteen steps from targets to a printable build sheet with parts list (CSV), key results with provenance, and paper and patent guidance.

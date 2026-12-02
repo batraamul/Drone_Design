@@ -27,9 +27,14 @@ import { defaultMicro, sanitizeMicro, validateMicro } from './engineering/micro.
 import { defaultLink, sanitizeLink, validateLink } from './engineering/link.js';
 import { defaultFusion, sanitizeFusion, validateFusion } from './engineering/fusion.js';
 import { defaultPerception, sanitizePerception, validatePerception } from './engineering/perception.js';
+import { defaultNetwork, sanitizeNetwork, validateNetwork } from './engineering/perception-nn.js';
+import { defaultPlanning, sanitizePlanning, validatePlanning } from './engineering/planning.js';
+import { defaultRl, sanitizeRl, validateRl } from './engineering/rl.js';
+import { defaultHealth, sanitizeHealth, validateHealth } from './engineering/health.js';
+import { defaultEdge, sanitizeEdge, validateEdge } from './engineering/edge.js';
 
-export const defaultAi = () => ({ fusion: defaultFusion(), perception: defaultPerception() });
-const sanitizeAi = (ai) => ({ fusion: sanitizeFusion(ai?.fusion), perception: sanitizePerception(ai?.perception) });
+export const defaultAi = () => ({ fusion: defaultFusion(), perception: defaultPerception(), network: defaultNetwork(), planning: defaultPlanning(), rl: defaultRl(), health: defaultHealth(), edge: defaultEdge() });
+const sanitizeAi = (ai) => ({ fusion: sanitizeFusion(ai?.fusion), perception: sanitizePerception(ai?.perception), network: sanitizeNetwork(ai?.network), planning: sanitizePlanning(ai?.planning), rl: sanitizeRl(ai?.rl), health: sanitizeHealth(ai?.health), edge: sanitizeEdge(ai?.edge) });
 
 /** Starting propulsion data for a configuration: closest illustrative motor/propeller, size-scaled structure estimate. */
 export function defaultPropulsionFor(configuration) {
@@ -39,8 +44,8 @@ export function defaultPropulsionFor(configuration) {
   return defaultPropulsion(configuration, { ...DEFAULT_SETTINGS, structureMass });
 }
 
-/** Schema history: 1 = Build 1 (requirements, notes); 2 = Build 2 (modules.configuration); 3 = Build 3 (modules.components); 4 = Build 4 (modules.propulsion); 5 = balloon glide-sonde mission (modules.sounding); 6 = Build 5 (modules.aerodynamics, modules.structures, modules.formulas); 7 = Build 6 (modules.massProperties, modules.dynamics, propulsion.cruise); 8 = Build 7 (modules.payload, modules.mission); 9 = Build 8 (modules.micro, modules.link, modules.ai). */
-export const PROJECT_SCHEMA_VERSION = 9;
+/** Schema history: 1 = Build 1 (requirements, notes); 2 = Build 2 (modules.configuration); 3 = Build 3 (modules.components); 4 = Build 4 (modules.propulsion); 5 = balloon glide-sonde mission (modules.sounding); 6 = Build 5 (modules.aerodynamics, modules.structures, modules.formulas); 7 = Build 6 (modules.massProperties, modules.dynamics, propulsion.cruise); 8 = Build 7 (modules.payload, modules.mission); 9 = Build 8 (modules.micro, modules.link, modules.ai); 10 = Build 9 (modules.ai.network, planning, rl, health, edge). */
+export const PROJECT_SCHEMA_VERSION = 10;
 
 export const PROJECT_CATEGORIES = Object.freeze([
   {
@@ -283,6 +288,11 @@ export function validateProject(doc) {
     else {
       for (const message of validateFusion(doc.modules.ai.fusion)) error('modules.ai', message);
       for (const message of validatePerception(doc.modules.ai.perception)) error('modules.ai', message);
+      for (const message of validateNetwork(doc.modules.ai.network)) error('modules.ai', message);
+      for (const message of validatePlanning(doc.modules.ai.planning)) error('modules.ai', message);
+      for (const message of validateRl(doc.modules.ai.rl)) error('modules.ai', message);
+      for (const message of validateHealth(doc.modules.ai.health)) error('modules.ai', message);
+      for (const message of validateEdge(doc.modules.ai.edge)) error('modules.ai', message);
     }
   }
   if (!isIsoDate(doc.createdAt)) error('createdAt', 'Invalid creation date');
@@ -445,6 +455,11 @@ export const MIGRATIONS = Object.freeze({
     const link = sanitizeLink(modules.link);
     if (!isPlainObject(modules.link) && (modules.components?.items ?? []).some((c) => c?.type === 'telemetry' && typeof c.specs?.frequency === 'number')) link.source = 'component';
     return { ...doc, modules: { ...modules, micro: sanitizeMicro(modules.micro), link, ai: sanitizeAi(modules.ai) } };
+  },
+  /** 9 → 10: add the Build 9 AI-lab settings (learned detector, path planning, RL, health, edge). */
+  9: (doc) => {
+    const modules = isPlainObject(doc.modules) ? doc.modules : {};
+    return { ...doc, modules: { ...modules, ai: sanitizeAi(modules.ai) } };
   },
 });
 

@@ -1153,6 +1153,92 @@ export const LESSONS = Object.freeze([
       'P. D. Groves, Principles of GNSS, Inertial and Multisensor Integrated Navigation Systems.',
     ],
   },
+  {
+    id: 'learning-planning-health',
+    title: 'Learning machines: neural networks, planning, safe learning and health',
+    icon: 'neural',
+    level: 'Systems',
+    minutes: 30,
+    summary: 'How a small neural network learns from examples, how a planner finds a route around no-fly zones, why learning by trial and error needs a safety shield, and how flight logs warn of a failing motor.',
+    beginner: [
+      'A neural network is a stack of simple formulas with adjustable numbers (weights). Training shows it many labelled examples and nudges the weights to make fewer mistakes. It must then be tested on examples it has never seen.',
+      'A path planner searches for the shortest safe route. A* explores the map like water spreading from the start, but always tries the most promising direction first, so it finds the same shortest route as an exhaustive search while looking at far fewer places.',
+      'Reinforcement learning learns by trying actions and receiving rewards. Early on it tries silly things, such as flying into a no-fly zone. A safety shield blocks actions that could break a rule, so the agent can only learn among safe choices.',
+      'Health monitoring learns what "normal" looks like from healthy flights, then raises an alarm when a flight looks unusual. Watching several signals together (current, vibration, temperature) usually warns earlier than one fixed limit.',
+    ],
+    theory: [
+      'Neuron: a = tanh(Σ w x + b); output p = σ(z). Loss L = −[y ln p + (1 − y) ln(1 − p)]. Back-propagation applies the chain rule layer by layer: δ_L = p − y, δ_l = (Wᵀδ_{l+1}) ⊙ (1 − a²). Adam scales each step by running averages of the gradient and its square.',
+      'A*: expand the node with the smallest f = g + h. With an admissible heuristic (never over-estimating the remaining cost) it returns an optimal path. On an 8-connected grid the octile distance max(Δx, Δy) + (√2 − 1) min(Δx, Δy) is admissible. RRT grows a random tree; RRT* rewires it and approaches the shortest path as samples increase.',
+      'Q-learning: Q(s,a) ← Q(s,a) + α[r + γ max Q(s′,·) − Q(s,a)], exploring with probability ε. Given a model of the risks, a shield removes actions whose possible outcomes include a forbidden state, so training never violates the rule.',
+      'Mahalanobis distance D² = (x − μ)ᵀ Σ⁻¹ (x − μ) measures how unusual a vector of readings is, allowing for their correlations. For healthy Gaussian data it follows a χ² distribution with as many degrees of freedom as variables, which sets the alarm threshold.',
+      'Remaining useful life from a trend: fit capacity against cycles and find where the line crosses the end-of-life value, with an uncertainty from the regression.',
+    ],
+    equations: [
+      { expression: 'δ_l = (W_{l+1}ᵀ δ_{l+1}) ⊙ (1 − a_l²)', note: 'Back-propagation through tanh layers.' },
+      { expression: 'f(n) = g(n) + h(n)', note: 'A* priority.' },
+      { expression: 'Q ← Q + α (r + γ max Q′ − Q)', note: 'Q-learning update.' },
+      { expression: 'D² = (x − μ)ᵀ Σ⁻¹ (x − μ)', note: 'Mahalanobis distance.' },
+      { expression: 't = ops / R_eff', note: 'Inference time on a computer.' },
+    ],
+    variables: [
+      { symbol: 'W, b', meaning: 'Weights and biases', unit: '—' },
+      { symbol: 'g, h', meaning: 'Cost so far and heuristic cost to go', unit: 'm' },
+      { symbol: 'α, γ, ε', meaning: 'Learning rate, discount, exploration', unit: '—' },
+      { symbol: 'μ, Σ', meaning: 'Healthy mean and covariance', unit: 'as measured' },
+    ],
+    example: () => {
+      const params = 7 * 8 + 8 + 8 * 8 + 8 + 8 + 1;
+      const macs = 7 * 8 + 8 * 8 + 8;
+      return {
+        title: 'Sizing the tree-detector network',
+        steps: [
+          'Seven features in, two hidden layers of eight neurons, one probability out: 7–8–8–1.',
+          `Weights and biases: 7×8 + 8 + 8×8 + 8 + 8×1 + 1 = ${params}.`,
+          `Multiply-accumulates per region: 7×8 + 8×8 + 8×1 = ${macs}; for 200 regions about ${n((macs * 200) / 1000, 3)} thousand — tiny next to the pixel work.`,
+          'A MobileNet-class image classifier needs about 0.3 billion multiply-accumulates per 224 × 224 image: at 10 GOPS sustained that is about 60 ms (2 operations per MAC).',
+        ],
+      };
+    },
+    calculator: 'mlp',
+    practical: [
+      'Keep a test set the model never sees during training or tuning; report precision and recall, not only accuracy.',
+      'Check routes against the official airspace map; planners are only as good as their map.',
+      'Never train a learning controller on a real aircraft; use simulation and a safety layer.',
+      'Log current, vibration and temperature every flight; trends warn before limits do.',
+    ],
+    mistakes: [
+      'Testing a detector on the same photos it was trained on.',
+      'An inadmissible heuristic in A*, which can return a longer path.',
+      'Setting an alarm threshold from a handful of flights.',
+      'Quoting peak TOPS from a datasheet as the speed a model will actually run at.',
+    ],
+    quiz: [
+      {
+        question: 'A* with an admissible heuristic compared with Dijkstra on the same grid:',
+        options: ['Finds a shorter path', 'Finds an equally short path, usually expanding fewer cells', 'Finds a longer path faster', 'Cannot find a path'],
+        answer: 1,
+        explanation: 'Both are optimal; the heuristic only changes the order of exploration.',
+      },
+      {
+        question: 'The safety shield in the learning exercise:',
+        options: ['Gives a bigger reward', 'Removes actions that could enter a no-fly cell', 'Stops learning', 'Makes the wind stop'],
+        answer: 1,
+        explanation: 'It masks unsafe actions using a model of the map and the wind, so exploration stays safe.',
+      },
+      {
+        question: 'For three healthy, Gaussian readings the squared Mahalanobis distance averages about:',
+        options: ['0', '1', '3', '16'],
+        answer: 2,
+        explanation: 'D² follows χ² with 3 degrees of freedom, whose mean is 3; 16.3 is its 99.9 % point.',
+      },
+    ],
+    references: [
+      'I. Goodfellow, Y. Bengio, A. Courville, Deep Learning (MIT Press) — back-propagation; D. Kingma, J. Ba, Adam (2015).',
+      'P. Hart, N. Nilsson, B. Raphael, A formal basis for the heuristic determination of minimum cost paths (1968); S. Karaman, E. Frazzoli, Sampling-based algorithms for optimal motion planning (2011).',
+      'R. Sutton, A. Barto, Reinforcement Learning: An Introduction; M. Alshiekh et al., Safe reinforcement learning via shielding (AAAI 2018).',
+      'P. C. Mahalanobis (1936); B. Saha, K. Goebel, Modeling Li-ion battery capacity depletion (2009).',
+    ],
+  },
 ]);
 
 export const LEARNING_PATHS = Object.freeze([
@@ -1166,7 +1252,7 @@ export const LEARNING_PATHS = Object.freeze([
   { title: 'Flight dynamics and control', lessons: ['mass-balance-dynamics'], status: 'available' },
   { title: 'Payloads and mission planning', lessons: ['payload-mission'], status: 'available' },
   { title: 'Computer vision and sensor fusion', lessons: ['radio-link-fusion'], status: 'available' },
-  { title: 'Navigation, autonomy and edge AI', build: 9 },
+  { title: 'Navigation, autonomy and edge AI', lessons: ['learning-planning-health'], status: 'available' },
   { title: 'Digital twins', build: 10 },
   { title: 'Micro aerial vehicles', lessons: ['radio-link-fusion'], status: 'available' },
 ]);

@@ -1638,3 +1638,36 @@ line.view2d__rotor--cruise {
 .section-title { margin: 20px 0 8px; font-size: 1.05rem; font-weight: 650; color: var(--text-1); }
 .check-field { display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
 .check-field input { width: 18px; height: 18px; accent-color: var(--accent); }
+
+/* ==== Build 9: AI lab (planning, learning, health, edge) ================================== */
+.pp { margin: 0; display: grid; gap: 6px; }
+.pp svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.pp__bg { fill: var(--bg-1); }
+.pp__tree { stroke: var(--text-3); stroke-width: 0.5; opacity: 0.35; fill: none; }
+.pp__zone { fill: color-mix(in srgb, var(--danger) 25%, transparent); stroke: var(--danger); stroke-width: 1.5; }
+.pp__buffer { fill: none; stroke: var(--danger); stroke-dasharray: 4 3; opacity: 0.6; }
+.pp__path { fill: none; stroke-width: 2.5; stroke-linejoin: round; stroke-linecap: round; }
+.pp-astar { stroke: var(--accent); }
+.pp-smooth { stroke: var(--ok); stroke-width: 3.5; }
+.pp-rrt { stroke: var(--warn); stroke-dasharray: 6 4; }
+.pp-rrtstar { stroke: var(--accent-3, #3b82f6); }
+.pp__start { fill: var(--ok); stroke: var(--bg-1); stroke-width: 2; }
+.pp__goal { fill: var(--warn); stroke: var(--bg-1); stroke-width: 2; }
+.pp__legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--text-2); }
+.pp__legend span { display: inline-flex; align-items: center; gap: 6px; }
+.pp__key { display: inline-block; width: 18px; height: 0; border-top: 3px solid currentColor; }
+.pp__key.pp-astar { border-color: var(--accent); }
+.pp__key.pp-smooth { border-color: var(--ok); }
+.pp__key.pp-rrt { border-top-style: dashed; border-color: var(--warn); }
+.pp__key.pp-rrtstar { border-color: var(--accent-3, #3b82f6); }
+.pp__key.pp-tree { border-top-width: 1px; border-color: var(--text-3); }
+.pp__key.pp-zone { height: 10px; border: 1.5px solid var(--danger); border-radius: 50%; width: 10px; background: color-mix(in srgb, var(--danger) 25%, transparent); }
+.rl { margin: 0; display: grid; gap: 4px; max-width: 460px; }
+.rl svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.rl__cell { fill: var(--bg-1); stroke: var(--line); }
+.rl__cell--nofly { fill: color-mix(in srgb, var(--danger) 30%, var(--bg-1)); }
+.rl__cell--goal { fill: color-mix(in srgb, var(--ok) 35%, var(--bg-1)); }
+.rl__cell--start { fill: color-mix(in srgb, var(--warn) 30%, var(--bg-1)); }
+.rl__cell--route { fill: color-mix(in srgb, var(--accent) 18%, var(--bg-1)); }
+.rl__label { font: 600 16px var(--font-mono); fill: var(--text-1); }
+.edge--slow { color: var(--danger); }

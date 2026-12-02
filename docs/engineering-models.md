@@ -688,6 +688,133 @@ The GSD sweep (1–30 cm) shows recall falling below about 10 pixels per crown, 
 
 **Tests.** `tests/engineering/perception.test.mjs`.
 
-## 21. Planned models (not implemented)
+## 21. Neural network and learned detector — `js/engineering/nn.js`, `perception-nn.js` (Build 9, simulation only)
 
-Neural-network perception demo, benign path planning (A*, RRT) and a safe reinforcement-learning exercise (Build 9); full nonlinear fixed-wing simulation with an autopilot and the digital twin (Build 10). Each will be added to this document, with tests, before it is used.
+**Network.** A multilayer perceptron written out in full, with no libraries and no downloaded weights.
+- Initialisation: seeded Xavier, N(0, 2/(n_in + n_out)).
+- Layers: tanh hidden layers and a sigmoid output.
+- Loss: binary cross-entropy.
+- Back-propagation: δ_L = ŷ − y; δ_l = (W_{l+1}ᵀ δ_{l+1}) ⊙ (1 − a_l²).
+- Optimiser: mini-batch (32) Adam (β₁ = 0.9, β₂ = 0.999, ε = 10⁻⁸), seeded shuffling.
+- Features are standardised with the training mean and standard deviation.
+
+**Learned detector.**
+- *Proposals:* 4-connected regions at 0.8θ, at least 2 px.
+- *Features (7):* log10 area in m², mean, maximum and spread of the index, bounding-box fill, aspect ratio, equivalent diameter. Because area is in m², the network works across GSD.
+- *Labels:* greedy matching to trees within max(d/2, 1.5 GSD).
+- *Training data:* N_s photos (default 8) plus 2 validation photos, with other seeds than the test photo. GSD runs from 2 to 30 cm and blur from 0 to 2 px. Every tree is kept, plus at most three background regions per tree.
+- *Network:* 7–8–8–1 by default (145 weights).
+- *Decision:* p ≥ 0.5.
+
+**Comparison.** Both detectors run on the same unseen test photo at the camera's GSD and blur, and on a GSD sweep. With the defaults, the learned detector keeps F1 ≈ 0.93 at 30 cm against 0.66 for the classical one. Training time is measured in the browser.
+
+**Limitations.** This is a feature-based network, not a convolutional network on raw pixels. The data are synthetic. A real detector needs real, labelled imagery and an independent test set.
+
+**Tests.** `tests/engineering/nn.test.mjs`. They cover a gradient check by finite differences, learning a two-class ring problem to more than 93 % validation accuracy, the parameter and MAC counts, and the learned detector against the classical one.
+
+## 22. Path planning — `js/engineering/planning.js` (Build 9, simulation only)
+
+**Map.**
+- A W × H rectangle with circular no-fly zones of radius 0.6–1.4 r_z (seeded), each enlarged by a buffer b.
+- Start (0.06W, 0.08H), goal (0.94W, 0.92H).
+- A zone is kept only if a route still exists on an 80 × 80 check grid.
+
+**Grid planners.**
+- 8-connected grid of cell Δ; a cell is blocked when its centre is inside an enlarged zone; no corner cutting.
+- A*: f = g + h with the octile heuristic h = max(Δx, Δy) + (√2 − 1) min(Δx, Δy), which is admissible and consistent. Dijkstra: h = 0.
+- Both use a binary heap. Line-of-sight smoothing (string pulling) shortens the A* path.
+
+**RRT.**
+- Sample uniformly, or the goal with probability 0.1. Extend the nearest node by at most ε. Keep the edge if the segment misses every enlarged zone (closest-point distance > r + b).
+- Stop on reaching the goal (RRT).
+
+**RRT\*.** It keeps sampling for the whole budget.
+- For each new node, choose the cheapest parent within r = min(γ√(ln n/n), 3ε), with γ = 2√(WH/π).
+- Rewire neighbours through the new node, propagating the cost reduction to their descendants.
+
+**Outputs.** Length, extra length over the straight line, work (cells expanded or tree nodes) and computation time. When a mission exists, the time and energy of the shortest route are given at the survey speed and that speed's power (§16).
+
+**Checks.**
+- PP-NOPATH-001: no grid route.
+- PP-OPT-001: A* and Dijkstra costs differ, which would indicate a fault.
+
+**Limitations.** 2-D, static circular zones, no wind or aircraft turn radius. Real no-fly zones come from the official airspace map (Digital Sky in India).
+
+**Tests.** `tests/engineering/planning.test.mjs`.
+
+## 23. Safe reinforcement learning — `js/engineering/rl.js` (Build 9, simulation only)
+
+**Gridworld.** 10 × 7 cells with no-fly cells, a take-off cell S and a charging pad G.
+- Actions: N, E, S, W. Wind moves the drone one more cell east with probability p_w.
+- Rewards: −1 per step, +20 at G, −20 on entering a no-fly cell (terminal, counted as a violation). At most 60 steps.
+
+**Value iteration** on the known model gives the optimal policy V*(s) = max_a Σ p (r + γV*(s′)).
+
+**Q-learning.** Q ← Q + α(r + γ max Q′ − Q), ε-greedy with ε falling linearly from ε₀ to 0.02.
+- The **shielded** agent may only choose actions whose every outcome, including the wind drift, avoids no-fly cells (a shield computed from the known map and wind model).
+- The unshielded agent explores freely.
+
+**Outputs.** Violations during training, learning curves, the learned policy, and the success rate of each policy over 400 test flights.
+
+**Checks.**
+- RL-SAFE-001: violations during training (info).
+- RL-TRAIN-001: undertrained (info).
+
+**Limitations.** A teaching gridworld. No learned policy is ever connected to an aircraft.
+
+**Tests.** `tests/engineering/rl.test.mjs`: probabilities, shield soundness, value iteration success, and zero shielded violations.
+
+## 24. Health monitoring — `js/engineering/health.js` (Build 9, simulation only)
+
+**Log (seeded), one record per flight.**
+- Hover current 9.5 A, vibration 0.35 g RMS and temperature rise 22 K, each with relative scatter σ.
+- From the wear flight F_w on: vibration × e^{k(f − F_w)}, temperature + 0.15 K per flight, current + 0.1 % per flight.
+- Battery: capacity 1 − c₁f − |N(0, 0.004)|; internal resistance grows by 0.25 % per cycle.
+
+**Detectors.** Both use the first N_t flights as healthy training data.
+1. Vibration limit at 1.5 × 0.35 g.
+2. Mahalanobis distance D² = (x − μ)ᵀ Σ⁻¹ (x − μ) on [current, vibration, temperature], with an alarm when it exceeds χ²₃(0.999) = 16.27 on two consecutive flights.
+
+The page reports the alarm flight, the delay after wear onset and the false alarms before onset.
+
+**Remaining useful life.** A least-squares line through the last 30 capacities gives the end of life where C = 80 %. The uncertainty is ±2 × (prediction standard error at the end of life)/|slope|.
+
+**Checks.**
+- HM-EARLY-001: the multivariate alarm comes earlier (info).
+- HM-MISS-001: wear not detected.
+- HM-BAT-001: fewer than 50 cycles left.
+
+**Limitations.** Synthetic, independent Gaussian scatter and linear capacity fade. Real batteries fade non-linearly and depend on temperature and depth of discharge. Follow the manufacturer's maintenance instructions.
+
+**Tests.** `tests/engineering/health.test.mjs`. They include checking that healthy D² follows χ²₃ with a mean of about 3.
+
+## 25. Edge-deployment estimates — `js/engineering/edge.js` (Build 9)
+
+**Operations per frame.**
+- Classical detector: about 15 operations per pixel on the CPU.
+- Learned detector: about 20 operations per pixel plus 2 × MACs × proposals, on the CPU.
+- Your model: 2 × GMAC × 10⁹ on the accelerator if there is one. The default is 0.3 GMAC, for example a MobileNet-class classifier at 224 × 224 (Sandler et al., 2018).
+
+**Compute classes.** Illustrative sustained throughputs:
+
+| Class | Neural-network throughput (GOPS) | CPU throughput (GOPS) | Power (W) |
+|---|---|---|---|
+| Microcontroller | 0.4 | 0.4 | 0.3 |
+| Single-board CPU | 10 | 10 | 5 |
+| Single-board with NPU | 600 | 10 | 6 |
+| Embedded GPU | 3000 | 20 | 15 |
+
+**Results.**
+- Time t = ops_CPU/R_CPU + ops_NN/R_NN; energy per frame Pt.
+- "Keeps up" when the duty cycle f_req t ≤ 0.7.
+- The image size is the camera's (Payload Laboratory) or the value entered.
+
+**Checks.** EDGE-RATE-001: no class keeps up.
+
+**Limitations.** Order-of-magnitude estimates; not benchmarks of any product. Memory bandwidth, quantisation and pre-processing are not modelled. Measure on the real board.
+
+**Tests.** `tests/engineering/edge.test.mjs`.
+
+## 26. Planned models (not implemented)
+
+Integrated digital twin: nonlinear fixed-wing simulation with an autopilot, virtual sensors and the AI modules connected (Build 10). Each will be added to this document, with tests, before it is used.

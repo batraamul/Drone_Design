@@ -12,7 +12,7 @@
  *  - The worker never touches IndexedDB: user projects survive every update.
  */
 const APP_PREFIX = 'aerolab-x';
-const VERSION = '0.9.0';
+const VERSION = '0.10.0';
 const BUILD_ID = 'dev';
 const CACHE_NAME = `${APP_PREFIX}-v${VERSION}-${BUILD_ID}`;
 
@@ -65,6 +65,12 @@ const PRECACHE_URLS = [
   './js/engineering/micro.js',
   './js/engineering/fusion.js',
   './js/engineering/perception.js',
+  './js/engineering/nn.js',
+  './js/engineering/perception-nn.js',
+  './js/engineering/planning.js',
+  './js/engineering/rl.js',
+  './js/engineering/health.js',
+  './js/engineering/edge.js',
   './js/engineering/provenance.js',
   './js/engineering/requirements.js',
   './js/engineering/units.js',

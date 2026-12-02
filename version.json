@@ -1,8 +1,8 @@
 {
   "app": "AEROLAB X",
-  "version": "0.9.0",
-  "build": 8,
-  "buildName": "Micro drones, radio links, sensor fusion and perception",
+  "version": "0.10.0",
+  "build": 9,
+  "buildName": "Learned perception, path planning, safe learning and health monitoring",
   "commit": "dev",
   "builtAt": null
 }

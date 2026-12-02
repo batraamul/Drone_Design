@@ -2,6 +2,19 @@
 
 All notable changes to AEROLAB X are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.10.0] — 2026-12-02 — Build 9: Learned perception, path planning, safe learning and health monitoring
+
+### Added
+
+- **AI & Autonomous Intelligence Lab** has six tabs. Each computes only when opened. All work is simulation only, seeded and repeatable.
+  - **Perception:** a small neural network (7–8–8–1, written out in full with back-propagation and Adam) is trained in the browser on simulated photos. It is compared with the Build 8 classical detector on an unseen photo and across ground resolution, with learning curves. It keeps working with fewer pixels per tree.
+  - **Path planning:** A*, Dijkstra, smoothed A*, RRT and RRT* around no-fly zones with safety buffers, drawn on a map. A table gives length, work and computation time, plus transit time and energy at the survey speed.
+  - **Safe learning:** Q-learning agents with and without a safety shield in a windy gridworld, against the optimal policy from value iteration. The shielded agent never breaks the geofence while learning.
+  - **Health monitoring:** a simulated flight log with motor-bearing wear. A vibration limit is compared with a multivariate Mahalanobis detector (alarm flight, delay, false alarms). Battery remaining useful life comes with an uncertainty band.
+  - **Edge computing:** time and energy per frame for the detectors and your own model (GMAC) on four illustrative compute classes, with CPU and accelerator work separated.
+- Lesson "Learning machines: neural networks, planning, safe learning and health", with a network-size calculator; seven more built-in formulas (75 in all).
+- Project schema **v10** (`modules.ai.network`, `planning`, `rl`, `health`, `edge`).
+
 ## [0.9.0] — 2026-12-02 — Build 8: Micro drones, radio links, sensor fusion and perception
 
 ### Added

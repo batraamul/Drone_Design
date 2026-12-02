@@ -4,8 +4,8 @@ Single source of truth for where development stands. Read this at the start of e
 
 | Item | State |
 |---|---|
-| Current build | **Build 8 — Micro drones, radio links, sensor fusion and perception: complete** (Builds 1–7 complete; Build 13 started early) |
-| Application version | 0.9.0 (Build 8) |
+| Current build | **Build 9 — Learned perception, path planning, safe learning and health monitoring: complete** (Builds 1–8 complete; Build 13 started early) |
+| Application version | 0.10.0 (Build 9) |
 | Licence | Apache-2.0 (LICENSE, NOTICE, CITATION.cff) since v0.4.0 |
 | Repository | `batraamul/Drone_Design` — was empty at inspection (2026-11-21); nothing to preserve |
 | Current commit | Build 1 on `main`, pushed 2026-11-22; GitHub Actions "Test and build" job passed on GitHub |
@@ -178,9 +178,19 @@ Single source of truth for where development stands. Read this at the start of e
 - Shared seeded random generator and erfc (`random.js`); decibel, data-rate and W/kg units; log-scale chart axes.
 - Schema v9 (`modules.micro`, `modules.link`, `modules.ai`); lesson "Small drones, radio links and sensor fusion" with a link-budget calculator; 11 new formulas (68 in all).
 
+## Completed (v0.10.0 — Build 9)
+
+- **AI & Autonomous Intelligence Lab** now has six tabs (`#/ai-lab?tab=fusion|perception|planning|learning|health|edge`); each tab computes only its own models.
+- **Learned perception** (`nn.js`, `perception-nn.js`): a hand-written MLP (Adam, back-propagation) trained in the browser on simulated photos; compared with the classical detector on an unseen photo and across GSD.
+- **Path planning** (`planning.js`): A*, Dijkstra, smoothed A*, RRT and RRT* around seeded no-fly zones; transit time and energy at the survey speed.
+- **Safe learning** (`rl.js`): Q-learning with and without a safety shield in a windy gridworld, against value iteration.
+- **Health monitoring** (`health.js`): motor-wear detection with a vibration limit against a Mahalanobis detector; battery remaining useful life with an uncertainty band.
+- **Edge estimates** (`edge.js`): operations per frame against illustrative compute classes, with the CPU/accelerator split.
+- Schema v10 (`modules.ai.network/planning/rl/health/edge`); lesson "Learning machines" with a network-size calculator; 7 new formulas (75 in all).
+
 ## Pending modules
 
-Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · AI & Autonomous Intelligence Lab remainder: neural perception, path planning, safe RL, maintenance and edge estimates (Build 9), digital twin (Build 10) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
+Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Integrated digital twin connecting simulation, virtual sensors and the AI lab (Build 10) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
 
 ## Known issues and limitations
 
@@ -198,7 +208,7 @@ Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remai
 - Payload: pinhole nadir camera; no gimbal, lens distortion or rolling-shutter model.
 - Radio link: flat ground, no terrain, airframe shadowing, antenna patterns or interference.
 - Micro lab: illustrative empirical fits; quasi-steady flapping model only.
-- AI lab: synthetic data and teaching filters/detectors; perception recomputes in about 0.5 s on each change.
+- AI lab: synthetic data and teaching filters, detectors, planners and learners; the Perception tab trains a network in about 1–2 s on each change.
 - Component data merges as one unit in Drive sync: if two devices edit components at the same time, the later edit set wins. Other project fields still merge field by field.
 - When a Drive merge combines a category change with a layout edit from another device, the Architecture page asks for a layout. This is handled, but the user has to choose one.
 - Projects are per browser and per origin (hosted site vs. localhost); move them with backups.
@@ -228,4 +238,4 @@ Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remai
 
 ## Next exact task
 
-**Build 9, task 1:** Neural-network perception demo in the browser, compared with the Build 8 classical baseline. Then benign path planning, a safe RL exercise and predictive maintenance. See `docs/roadmap.md` (Build 9 plan).
+**Build 10, task 1:** Integrated digital twin: nonlinear simulation with an autopilot flying the Mission Planner route, virtual sensors, and the AI lab's estimators running on the simulated stream. See `docs/roadmap.md` (Build 10 plan).

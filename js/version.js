@@ -7,9 +7,9 @@
  */
 export const APP_NAME = 'AEROLAB X';
 export const APP_TAGLINE = 'Drone Design, Intelligence & Simulation Studio';
-export const APP_VERSION = '0.9.0';
-export const BUILD_NUMBER = 8;
-export const BUILD_NAME = 'Micro drones, radio links, sensor fusion and perception';
+export const APP_VERSION = '0.10.0';
+export const BUILD_NUMBER = 9;
+export const BUILD_NAME = 'Learned perception, path planning, safe learning and health monitoring';
 export const TOTAL_BUILDS = 12;
 
 /** Canonical hosted location (GitHub Pages project site). */

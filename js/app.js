@@ -41,6 +41,11 @@ import { analyseMicro } from './engineering/micro.js';
 import { analyseLink } from './engineering/link.js';
 import { analyseFusion } from './engineering/fusion.js';
 import { analysePerception } from './engineering/perception.js';
+import { comparePerception } from './engineering/perception-nn.js';
+import { analysePlanning } from './engineering/planning.js';
+import { analyseRl } from './engineering/rl.js';
+import { analyseHealth } from './engineering/health.js';
+import { analyseEdge } from './engineering/edge.js';
 import { REQUIREMENT_KEYS } from './engineering/requirements.js';
 import { getModule } from './modules/module-registry.js';
 import * as dashboardView from './modules/dashboard.js';
@@ -520,6 +525,35 @@ async function boot() {
     compute: (perception, payload) => analysePerception({ perception, payloadResult: payload?.status === 'ok' ? payload : null }),
     meta: { title: 'Perception (simulated)', model: 'Synthetic orchard imagery and a classical crown detector (docs/engineering-models.md §20)' },
   });
+  store.define('learnedPerception', {
+    deps: [['modules', 'ai', 'perception'], ['modules', 'ai', 'network'], { node: 'payload' }],
+    compute: (perception, network, payload) => comparePerception({ perception, network, gsd: Math.max(0.003, payload?.geometry?.gsd ?? 0.05), blur: payload?.geometry?.blurPixels ?? 0 }),
+    meta: { title: 'Learned detector (simulated)', model: 'Region proposals and a small neural network trained on simulated photos (docs/engineering-models.md §21)' },
+  });
+  store.define('planning', {
+    deps: [['modules', 'ai', 'planning'], { node: 'surveySpeed' }, { node: 'mission' }],
+    compute: (planning, speed, mission) => analysePlanning({ planning, speed, power: mission?.model?.power ? mission.model.power(speed) : null }),
+    meta: { title: 'Path planning (simulated)', model: 'A*, Dijkstra, RRT and RRT* around no-fly zones (docs/engineering-models.md §22)' },
+  });
+  store.define('rl', {
+    deps: [['modules', 'ai', 'rl']],
+    compute: (rl) => analyseRl(rl),
+    meta: { title: 'Safe reinforcement learning (simulated)', model: 'Q-learning with and without a safety shield (docs/engineering-models.md §23)' },
+  });
+  store.define('health', {
+    deps: [['modules', 'ai', 'health']],
+    compute: (health) => analyseHealth(health),
+    meta: { title: 'Health monitoring (simulated)', model: 'Anomaly detection and battery remaining life (docs/engineering-models.md §24)' },
+  });
+  store.define('edge', {
+    deps: [['modules', 'ai', 'edge'], ['modules', 'ai', 'network'], ['modules', 'payload']],
+    compute: (edge, network, payload) => {
+      const hdn = network?.hidden ?? 8;
+      const cam = payload?.camera?.specs;
+      return analyseEdge({ edge, cameraPixels: cam ? cam.imageWidth * cam.imageHeight : null, learnedMacs: 7 * hdn + hdn * hdn + hdn });
+    },
+    meta: { title: 'Edge-deployment estimates', model: 'Operations per frame against compute classes (docs/engineering-models.md §25)' },
+  });
   store.define('baseReview', {
     deps: [{ node: 'requirements' }, { node: 'geometry' }, { node: 'electrical' }, { node: 'propulsion' }, { node: 'sounding' }, { node: 'aerodynamics' }, { node: 'structures' }, { node: 'massProperties' }, { node: 'dynamics' }, { node: 'payload' }, { node: 'mission' }, { node: 'link' }, { node: 'micro' }],
     compute: (requirements, geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics, payload, mission, link, micro) => combineReview(requirements, geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics, payload, mission, link, micro),
@@ -553,6 +587,11 @@ async function boot() {
     link: () => (store.hasDocument ? store.derive('link') : null),
     fusion: () => (store.hasDocument ? store.derive('fusion') : null),
     perception: () => (store.hasDocument ? store.derive('perception') : null),
+    learnedPerception: () => (store.hasDocument ? store.derive('learnedPerception') : null),
+    planning: () => (store.hasDocument ? store.derive('planning') : null),
+    rl: () => (store.hasDocument ? store.derive('rl') : null),
+    health: () => (store.hasDocument ? store.derive('health') : null),
+    edge: () => (store.hasDocument ? store.derive('edge') : null),
   };
 
   ctx.actions = createActions(ctx);
