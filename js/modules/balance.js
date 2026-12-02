@@ -52,6 +52,8 @@ function balanceView(ctx, mp, geo, view, aero) {
   };
   const el = drawView(geo, view, { overlay, extra: markers });
   el.classList.add('bal__view');
+  // It contains focusable, draggable parts, so it is a labelled group rather than an image.
+  el.setAttribute('role', 'group');
   const toSvg = (e) => {
     const pt = el.createSVGPoint();
     pt.x = e.clientX;

@@ -1382,8 +1382,9 @@ button:disabled {
 
 .segmented__option input:checked + span {
   background: var(--accent-soft);
-  color: var(--accent-text);
+  color: var(--text-1);
   font-weight: 600;
+  box-shadow: inset 0 -2px 0 var(--accent);
 }
 
 .segmented__option input:focus-visible + span {

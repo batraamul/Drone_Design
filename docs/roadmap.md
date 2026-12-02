@@ -15,7 +15,7 @@ Fifteen controlled builds: the twelve of the master prompt (§26) plus three ext
 | 9 | AI autonomy and edge computing | Benign path-planning comparisons, RL exercise, model benchmarking, edge deployment estimates | Two path planners, one safe RL exercise, transparent edge benchmark methodology | **Complete — v0.10.0** (five planners, shielded Q-learning, learned detector, health monitoring, edge estimates) |
 | 10 | Integrated digital twin | Geometry, dynamics, virtual sensors, camera stream, energy, simulation and AI outputs connected | Simulated aircraft state and AI results synchronised and saved | **Complete — v0.11.0** |
 | 11 | Engineering intelligence and reports | Compatibility engine, warnings, sensitivity analysis, design comparison, FMEA, exportable reports | Warnings explainable; reports include assumptions and versioning | **Complete — v0.12.0** |
-| 12 | Release | Regression, performance, storage, UI, accessibility, browser and deployment testing; documentation; release | Clean deployment, stable application, verified update flow, documented limitations | Planned |
+| 12 | Release | Regression, performance, storage, UI, accessibility, browser and deployment testing; documentation; release | Clean deployment, stable application, verified update flow, documented limitations | **Complete — v0.13.0** |
 | 13 | Stratospheric sounding | Balloon ascent and burst model; release-to-glide transition; glide-back recovery simulation (low Reynolds number); radiosonde sensor models with error and lag; WMO-style profile export | Ascent rate and burst altitude agree with published balloon data within a stated tolerance; simulated profiles export and re-import; all simulated data labelled | **Started early in v0.5.0** (ascent, release, pull-out, glide, hybrid stage, wind-aware ascent) |
 | 14 | Defence applications and assurance | Environmental and EMC qualification test planning (MIL-STD-810H, MIL-STD-461G, RTCA DO-160G-style matrices); reliability prediction and FMECA; requirements traceability and configuration management; link-security and GNSS-denied navigation research checklists | Every requirement traces to design data and a verification method; FMECA and reliability results reproducible; every checklist cites its source standard and revision | Planned |
 | 15 | Open publication | Validation benchmark suite against published data; usability-study kit; reproducible results package; Apache-2.0 release with CITATION.cff and archived DOI (Zenodo); manuscript for an IEEE Transactions venue | Benchmarks reproduce from a clean clone with one command; archived release with DOI; manuscript figures generated from the released code | Planned |
@@ -112,13 +112,19 @@ Also in v0.5.0:
 4. **FMEA:** seeded from the parts list and the design checks, editable, with RPN, priorities and a 5 × 5 risk matrix. Done.
 5. **Engineering report:** self-contained HTML, Markdown and JSON with a version stamp, every equation and assumption, checks, FMEA, twin runs and limitations. Done.
 
-## Build 12 plan (next)
+## Build 12 (complete, v0.13.0)
 
-1. **Accessibility:** automated WCAG 2.1 AA checks of every page (axe-core) in the test suite. ← *next exact task*
-2. **Performance:** time budgets for opening each page.
-3. **Storage:** export and import round trip and quota handling.
-4. **Update flow:** service-worker update tested.
-5. **Documentation:** user guide and known limitations; release notes.
+1. **Accessibility:** axe-core WCAG 2.1 A/AA audit of 30 pages in both themes in the test suite. Five contrast and nesting issues found and fixed. Done.
+2. **Performance:** budgets for opening every page (4 s; 8 s for the perception tab, which trains a network) and for the engineering engine. Done.
+3. **Storage:** export/import round trip (existing); damaged and future-schema files refused cleanly. Done.
+4. **Update flow:** a newer service worker is detected, offered and applied, and projects survive (isolated test server). Done.
+5. **Documentation:** `docs/user-guide.md` and `docs/known-limitations.md`. Done.
+
+## Build 13 plan (next)
+
+1. **Burst validation:** balloon burst altitude and ascent rate against published manufacturer data, within a stated tolerance. ← *next exact task*
+2. **Radiosonde sensor models:** temperature, humidity and pressure errors and lags.
+3. **WMO-style profile:** export at standard pressure levels and re-import.
 
 ## Extension builds 13–15 (detail)
 

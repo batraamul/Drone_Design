@@ -1096,9 +1096,9 @@ line.view2d__rotor--cruise {
   font-weight: 700;
 }
 
-.flow-list__item--ok .flow-list__num { background: var(--ok); color: #fff; }
-.flow-list__item--danger .flow-list__num { background: var(--danger); color: #fff; }
-.flow-list__item--warn .flow-list__num { background: var(--warn); color: #fff; }
+.flow-list__item--ok .flow-list__num { background: color-mix(in srgb, var(--ok) 22%, var(--bg-1)); color: var(--text-1); box-shadow: inset 0 0 0 2px var(--ok); }
+.flow-list__item--danger .flow-list__num { background: color-mix(in srgb, var(--danger) 22%, var(--bg-1)); color: var(--text-1); box-shadow: inset 0 0 0 2px var(--danger); }
+.flow-list__item--warn .flow-list__num { background: color-mix(in srgb, var(--warn) 22%, var(--bg-1)); color: var(--text-1); box-shadow: inset 0 0 0 2px var(--warn); }
 
 .flow-list__text {
   display: grid;

@@ -2,6 +2,22 @@
 
 All notable changes to AEROLAB X are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.13.0] — 2026-12-02 — Build 12: Release hardening
+
+### Added
+
+- Automated accessibility audit (axe-core, WCAG 2.1 A and AA) of 30 pages in the dark and light themes, part of every test run.
+- Release tests:
+  - the update flow (a newer release is found, offered with "Reload to update", applied, and projects are kept);
+  - time budgets for opening every page and for the engineering engine;
+  - damaged or newer-version project files are refused with a clear message.
+- User guide (`docs/user-guide.md`) and known limitations (`docs/known-limitations.md`).
+
+### Fixed
+
+- Contrast of the design-flow step numbers (dark theme), of the description in selected layout cards and of the selected option in settings switches (light theme).
+- The Mass & Balance views are now labelled groups, so their draggable parts are correctly exposed to assistive technology.
+
 ## [0.12.0] — 2026-12-02 — Build 11: Engineering intelligence and reports
 
 ### Added

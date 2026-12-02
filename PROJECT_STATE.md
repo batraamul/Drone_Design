@@ -4,8 +4,8 @@ Single source of truth for where development stands. Read this at the start of e
 
 | Item | State |
 |---|---|
-| Current build | **Build 11 — Engineering intelligence and reports: complete** (Builds 1–10 complete; Build 13 started early) |
-| Application version | 0.12.0 (Build 11) |
+| Current build | **Build 12 — Release hardening: complete** (Builds 1–11 complete; Build 13 started early) |
+| Application version | 0.13.0 (Build 12) |
 | Licence | Apache-2.0 (LICENSE, NOTICE, CITATION.cff) since v0.4.0 |
 | Repository | `batraamul/Drone_Design` — was empty at inspection (2026-11-21); nothing to preserve |
 | Current commit | Build 1 on `main`, pushed 2026-11-22; GitHub Actions "Test and build" job passed on GitHub |
@@ -206,9 +206,15 @@ Single source of truth for where development stands. Read this at the start of e
 - **Engineering Reports** page (`js/modules/reports.js`, route `reports`): versioned HTML, Markdown and JSON reports (`js/engineering/report.js`), sensitivity analysis, and comparison with saved versions, projects or examples.
 - Schema v12 (`modules.safety`).
 
+## Completed (v0.13.0 — Build 12)
+
+- Accessibility audit with axe-core (WCAG 2.1 A/AA, 30 pages, both themes) in `tests/e2e/accessibility.spec.mjs`; contrast fixes for design-flow badges, selected choices and segmented controls; balance views are labelled groups.
+- Release checks in `tests/e2e/release.spec.mjs`: service-worker update flow on an isolated server, page-opening budgets, refusal of damaged and future-schema files. Engine budgets in `tests/engineering/performance.test.mjs`.
+- `docs/user-guide.md` and `docs/known-limitations.md`.
+
 ## Pending modules
 
-Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Release hardening (Build 12) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
+Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Stratospheric sounding completion (Build 13) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
 
 ## Known issues and limitations
 
@@ -256,4 +262,4 @@ Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remai
 
 ## Next exact task
 
-**Build 12, task 1:** Automated accessibility checks of every page, then performance, storage and update-flow tests, the user guide and known limitations. See `docs/roadmap.md` (Build 12 plan).
+**Build 13, task 1:** Validate balloon burst altitude against published data; then radiosonde sensor models and WMO-style profile export and import. See `docs/roadmap.md` (Build 13 plan).

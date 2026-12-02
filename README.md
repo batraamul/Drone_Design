@@ -6,7 +6,9 @@
 
 Hosted app (after deployment): **https://batraamul.github.io/Drone_Design/**
 
-## What it does (Builds 1–6)
+- **User guide:** [`docs/user-guide.md`](docs/user-guide.md) · **Known limitations:** [`docs/known-limitations.md`](docs/known-limitations.md)
+
+## What it does
 
 - **Start from an example** — six complete working designs (survey quad, heavy-lift hexa, mapping fixed wing, VTOL quadplane, micro quad, balloon glide-sonde) to learn from and edit; or start blank and follow the nine-step design flow.
 
