@@ -13,6 +13,7 @@ import { DEFAULT_SETTINGS } from './propulsion.js';
 import { defaultSounding, BALLOON_CATALOGUE, balloonAscent } from './sounding.js';
 import { computeGeometry } from './geometry.js';
 import { defaultAerodynamics } from './aerodynamics.js';
+import { cameraEntry, defaultPayload } from './payload.js';
 
 const IN = 0.0254;
 
@@ -25,6 +26,7 @@ export const DESIGN_TEMPLATES = Object.freeze([
     application: 'aerial-mapping',
     layout: 'quad-x',
     motor: 'ill-mot-2814-700',
+    camera: 'cam-1in-20mp',
     requirements: { maxTakeoffMass: 2.0, payloadMass: 0.2, endurance: 900, cruiseSpeed: 10, operatingAltitude: 300 },
     structureMass: 0.35,
   },
@@ -48,7 +50,8 @@ export const DESIGN_TEMPLATES = Object.freeze([
     category: 'fixed-wing',
     application: 'aerial-mapping',
     layout: 'conventional',
-    requirements: { maxTakeoffMass: 3, payloadMass: 0.3, endurance: 2700, cruiseSpeed: 13, operatingAltitude: 300 },
+    camera: 'cam-apsc-24mp',
+    requirements: { maxTakeoffMass: 3, payloadMass: 0.35, endurance: 2700, cruiseSpeed: 13, operatingAltitude: 300 },
     structureMass: 0.6,
   },
   {
@@ -115,6 +118,18 @@ export function templateProject(id, { mass } = {}) {
     components.items.push(part);
     components.connections.push(createConnection({ kind: 'power', from: fc.id, to: part.id }), createConnection({ kind: 'uart', from: fc.id, to: part.id }));
   }
+  // Cameras: a wide-input (10–26 V) mapping camera on the battery, triggered by the flight controller.
+  const payload = defaultPayload();
+  if (t.camera) {
+    const e = cameraEntry(t.camera);
+    const battery = components.items.find((i) => i.type === 'battery');
+    const cam = createComponent({ type: 'payload', name: e.name, provenance: 'illustrative', specs: { supplyVoltageMin: 10, supplyVoltageMax: 26, supplyCurrent: e.specs.power / 14.8, logicLevel: 3.3, tolerant5V: true, mass: e.specs.mass }, interfaces: { usb: 1, pwm: 1 } });
+    components.items.push(cam);
+    if (battery) components.connections.push(createConnection({ kind: 'power', from: battery.id, to: cam.id }));
+    components.connections.push(createConnection({ kind: 'pwm', from: fc.id, to: cam.id }));
+    payload.camera = { name: e.name, catalogueId: e.catalogueId, provenance: 'illustrative', source: '', specs: { ...e.specs } };
+    payload.componentId = cam.id;
+  }
   const propulsion = defaultPropulsion(configuration, { ...DEFAULT_SETTINGS, structureMass: t.structureMass ?? DEFAULT_SETTINGS.structureMass });
   const part = (e) => ({ name: e.name, catalogueId: e.catalogueId, provenance: 'illustrative', source: '', specs: { ...e.specs } });
   if (t.motor) propulsion.motor = part(motorEntry(t.motor));
@@ -137,7 +152,7 @@ export function templateProject(id, { mass } = {}) {
     application: t.application,
     description: `${t.summary} Started from the "${t.name}" example; all parts are illustrative.`,
     requirements,
-    modules: { configuration, components, propulsion, sounding, aerodynamics: defaultAerodynamics(configuration) },
+    modules: { configuration, components, propulsion, sounding, aerodynamics: defaultAerodynamics(configuration), payload },
   };
 }
 

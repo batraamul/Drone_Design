@@ -620,6 +620,47 @@ function cgCalculator() {
   );
 }
 
+// ---- Camera ground resolution -----------------------------------------------------------------
+
+function gsdCalculator() {
+  const state = { sw: '13.2', f: '8.8', nw: '5472', H: '100', of: '75', os: '65', V: '10', sh: '8.8' };
+  const ids = Object.fromEntries(Object.keys(state).map((k) => [k, nextId('gsd')]));
+  const output = h('div', { class: 'calc__output', 'aria-live': 'polite' });
+  const update = () => {
+    const v = Object.fromEntries(Object.entries(state).map(([k, x]) => [k, parseNumber(x)]));
+    if (Object.values(v).some((x) => x.error || x.value === null) || v.sw.value <= 0 || v.sh.value <= 0 || v.f.value <= 0 || v.nw.value < 1 || v.H.value <= 0 || v.V.value <= 0 || v.of.value < 0 || v.of.value >= 100 || v.os.value < 0 || v.os.value >= 100) {
+      output.replaceChildren(h('p', { class: 'field__error' }, 'Enter positive values; overlaps from 0 to 99 %.'));
+      return;
+    }
+    const gsd = (v.sw.value * v.H.value) / (v.f.value * v.nw.value); // mm·m/mm → m
+    const W = (v.sw.value * v.H.value) / v.f.value;
+    const L = (v.sh.value * v.H.value) / v.f.value;
+    const dp = L * (1 - v.of.value / 100);
+    const dl = W * (1 - v.os.value / 100);
+    output.replaceChildren(
+      resultTable(
+        [
+          ['Ground sample distance', `${n(gsd * 100, 3)} cm/pixel`, 'GSD = s_w H / (f N_w)'],
+          ['Footprint', `${n(W, 3)} m × ${n(L, 3)} m`, 'W = s_w H / f, L = s_h H / f'],
+          ['Photo every', `${n(dp, 3)} m = ${n(dp / v.V.value, 3)} s`, 'd_p = L (1 − o_f)'],
+          ['Line spacing', `${n(dl, 3)} m`, 'd_l = W (1 − o_s)'],
+          ['Area per hour', `${n((dl * v.V.value * 3600) / 1e4, 3)} ha`, 'd_l × V × 3600 s'],
+        ],
+        'Camera geometry',
+      ),
+    );
+  };
+  const make = (key, label, unit) => field({ id: ids[key], label, control: numberInput({ id: ids[key], value: state[key], label, unit, onInput: (x) => { state[key] = x; update(); } }) });
+  update();
+  return h(
+    'div',
+    { class: 'calc' },
+    h('div', { class: 'calc__inputs' }, make('sw', 'Sensor width', 'mm'), make('sh', 'Sensor height', 'mm'), make('f', 'Focal length', 'mm'), make('nw', 'Image width', 'px'), make('H', 'Height above ground', 'm'), make('V', 'Ground speed', 'm/s'), make('of', 'Front overlap', '%'), make('os', 'Side overlap', '%')),
+    output,
+    h('p', { class: 'calc__note' }, 'Nadir camera over flat ground, long side across the flight line. Defaults: a 1-inch 20 MP camera.'),
+  );
+}
+
 export const WIDGETS = Object.freeze({
   uncertainty: uncertaintyCalculator,
   units: unitConverter,
@@ -632,4 +673,5 @@ export const WIDGETS = Object.freeze({
   polar: polarCalculator,
   beam: beamCalculator,
   cg: cgCalculator,
+  gsd: gsdCalculator,
 });

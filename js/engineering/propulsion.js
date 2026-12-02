@@ -268,7 +268,9 @@ export function analysePropulsion({ propulsion, geometry, requirements = {}, com
 
   // ---- Mass budget -------------------------------------------------------------------------
   const componentMass = items.reduce((sum, i) => sum + (i.specs.mass ?? 0) * (i.quantity ?? 1), 0);
-  const payload = requirements.payloadMass?.value ?? 0;
+  // The payload target counts only what is not yet in the parts list as a payload item.
+  const payloadParts = items.filter((i) => i.type === 'payload').reduce((sum, i) => sum + (i.specs.mass ?? 0) * (i.quantity ?? 1), 0);
+  const payload = Math.max(0, (requirements.payloadMass?.value ?? 0) - payloadParts);
   const motorsMass = separateCruise ? liftRotors.length * m.mass + cruiseRotors.length * cm.mass : motorCount * m.mass;
   const propsMass = separateCruise ? liftRotors.length * p.mass + cruiseRotors.length * cpp.mass : motorCount * p.mass;
   const total = componentMass + motorsMass + propsMass + s.structureMass + payload;
@@ -278,7 +280,7 @@ export function analysePropulsion({ propulsion, geometry, requirements = {}, com
       [`Motors (${motorCount} × ${(m.mass * 1000).toFixed(0)} g)`, motorsMass],
       [`Propellers (${motorCount} × ${(p.mass * 1000).toFixed(0)} g)`, propsMass],
       ['Structure (your estimate)', s.structureMass],
-      ['Payload (requirement)', payload],
+      [payloadParts > 0 ? 'Payload target not yet in the parts list' : 'Payload (requirement)', payload],
     ],
     total,
   };

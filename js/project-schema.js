@@ -21,6 +21,8 @@ import { defaultStructures, sanitizeStructures, validateStructures } from './eng
 import { emptyFormulas, sanitizeFormulas, validateFormulas } from './engineering/custom-formulas.js';
 import { emptyMassProperties, sanitizeMassProperties, validateMassProperties } from './engineering/mass-properties.js';
 import { defaultDynamics, sanitizeDynamics, validateDynamics } from './engineering/dynamics.js';
+import { defaultPayload, sanitizePayload, validatePayload } from './engineering/payload.js';
+import { defaultMission, sanitizeMission, validateMission } from './engineering/mission.js';
 
 /** Starting propulsion data for a configuration: closest illustrative motor/propeller, size-scaled structure estimate. */
 export function defaultPropulsionFor(configuration) {
@@ -30,8 +32,8 @@ export function defaultPropulsionFor(configuration) {
   return defaultPropulsion(configuration, { ...DEFAULT_SETTINGS, structureMass });
 }
 
-/** Schema history: 1 = Build 1 (requirements, notes); 2 = Build 2 (modules.configuration); 3 = Build 3 (modules.components); 4 = Build 4 (modules.propulsion); 5 = balloon glide-sonde mission (modules.sounding); 6 = Build 5 (modules.aerodynamics, modules.structures, modules.formulas); 7 = Build 6 (modules.massProperties, modules.dynamics, propulsion.cruise). */
-export const PROJECT_SCHEMA_VERSION = 7;
+/** Schema history: 1 = Build 1 (requirements, notes); 2 = Build 2 (modules.configuration); 3 = Build 3 (modules.components); 4 = Build 4 (modules.propulsion); 5 = balloon glide-sonde mission (modules.sounding); 6 = Build 5 (modules.aerodynamics, modules.structures, modules.formulas); 7 = Build 6 (modules.massProperties, modules.dynamics, propulsion.cruise); 8 = Build 7 (modules.payload, modules.mission). */
+export const PROJECT_SCHEMA_VERSION = 8;
 
 export const PROJECT_CATEGORIES = Object.freeze([
   {
@@ -174,7 +176,7 @@ export function createProject(init = {}, { now = new Date(), id } = {}) {
     notes: [],
     modules: (() => {
       const configuration = defaultConfiguration(category);
-      return { configuration, components: emptyComponents(), propulsion: defaultPropulsionFor(configuration), sounding: { ...defaultSounding(), enabled: false }, aerodynamics: defaultAerodynamics(configuration), structures: defaultStructures(), formulas: emptyFormulas(), massProperties: emptyMassProperties(), dynamics: defaultDynamics() };
+      return { configuration, components: emptyComponents(), propulsion: defaultPropulsionFor(configuration), sounding: { ...defaultSounding(), enabled: false }, aerodynamics: defaultAerodynamics(configuration), structures: defaultStructures(), formulas: emptyFormulas(), massProperties: emptyMassProperties(), dynamics: defaultDynamics(), payload: defaultPayload(), mission: defaultMission() };
     })(),
     createdAt: iso,
     updatedAt: iso,
@@ -266,6 +268,8 @@ export function validateProject(doc) {
     for (const message of validateFormulas(doc.modules.formulas)) error('modules.formulas', message);
     for (const message of validateMassProperties(doc.modules.massProperties)) error('modules.massProperties', message);
     for (const message of validateDynamics(doc.modules.dynamics)) error('modules.dynamics', message);
+    for (const message of validatePayload(doc.modules.payload)) error('modules.payload', message);
+    for (const message of validateMission(doc.modules.mission)) error('modules.mission', message);
   }
   if (!isIsoDate(doc.createdAt)) error('createdAt', 'Invalid creation date');
   if (!isIsoDate(doc.updatedAt)) error('updatedAt', 'Invalid modification date');
@@ -351,6 +355,8 @@ export function sanitizeProject(input, { now = new Date() } = {}) {
   warnings.push(...formulas.warnings);
   base.modules.massProperties = sanitizeMassProperties(base.modules.massProperties, new Set((base.modules.components?.items ?? []).map((i) => i.id)));
   base.modules.dynamics = sanitizeDynamics(base.modules.dynamics);
+  base.modules.payload = sanitizePayload(base.modules.payload);
+  base.modules.mission = sanitizeMission(base.modules.mission);
   if (isIsoDate(source.createdAt)) base.createdAt = source.createdAt;
   if (isIsoDate(source.updatedAt)) base.updatedAt = source.updatedAt;
   base.deletedAt = null;
@@ -410,6 +416,11 @@ export const MIGRATIONS = Object.freeze({
       if (d.cruise) propulsion.cruise = d.cruise;
     }
     return { ...doc, modules: { ...modules, propulsion, massProperties: sanitizeMassProperties(modules.massProperties), dynamics: sanitizeDynamics(modules.dynamics) } };
+  },
+  /** 7 → 8: add the Payload Laboratory (no camera yet) and a default survey mission. */
+  7: (doc) => {
+    const modules = isPlainObject(doc.modules) ? doc.modules : {};
+    return { ...doc, modules: { ...modules, payload: sanitizePayload(modules.payload), mission: sanitizeMission(modules.mission) } };
   },
 });
 

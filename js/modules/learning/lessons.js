@@ -964,6 +964,95 @@ export const LESSONS = Object.freeze([
       'R. W. Beard, T. W. McLain, Small Unmanned Aircraft: Theory and Practice (uavbook).',
     ],
   },
+  {
+    id: 'payload-mission',
+    title: 'Cameras, survey patterns and mission energy',
+    icon: 'camera',
+    level: 'Operations',
+    minutes: 20,
+    summary: 'How a camera\'s sensor, lens and height set the ground resolution, how overlap sets the flight lines, and how wind, speed and turns decide whether one battery finishes the job.',
+    beginner: [
+      'Each pixel of a photo covers a patch of ground called the ground sample distance (GSD). Fly twice as high and each pixel covers twice the distance: the map is less detailed but you cover four times the area per photo.',
+      'Mapping software stitches overlapping photos. Photos along a line overlap by about 75 %; neighbouring lines by about 65 %. The overlap fixes how far apart the photos and the lines are.',
+      'A survey is flown as a "lawn-mower" pattern: straight lines joined by turns. Fewer, longer lines mean fewer turns, so lines usually run along the longest side of the area.',
+      'Wind matters: a fixed wing flying into the wind slows down over the ground and takes longer; downwind it speeds up and the camera may not keep up. A multirotor tilts into the wind and uses more power.',
+    ],
+    theory: [
+      'Pinhole camera: GSD = s_w H / (f N_w), with s_w the sensor width, f the real focal length (not the 35 mm equivalent), N_w the pixels across and H the height above ground. Footprint W = s_w H/f across, L = s_h H/f along.',
+      'Photo spacing d_p = L(1 − o_f); line spacing d_l = W(1 − o_s); trigger interval t = d_p/V_g must not be shorter than the camera\'s fastest interval. Motion blur in pixels = V_g t_exposure / GSD; keep it under about half a pixel.',
+      'Wind triangle: for a track direction with wind component w_∥ along and w_⊥ across, a fixed wing at airspeed V_a has ground speed V_g = √(V_a² − w_⊥²) + w_∥ (impossible when |w_⊥| ≥ V_a). A multirotor holding V_g needs airspeed |V_g − w|.',
+      'Multirotor forward flight (Glauert): induced velocity v_i = T/(2ρA√(V² + v_i²)) falls with speed, so power first drops below hover and then rises with parasite drag D V. Fixed wing: P = D V / η from the drag polar.',
+      'Mission energy E = Σ P_i t_i over climb, transit, lines, turns and descent. One battery suffices when E ≤ E_usable (1 − reserve).',
+    ],
+    equations: [
+      { expression: 'GSD = s_w H / (f N_w)', note: 'Ground sample distance.' },
+      { expression: 'd_p = L (1 − o_f),   d_l = W (1 − o_s)', note: 'Photo and line spacing from overlap.' },
+      { expression: 'V_g = √(V_a² − w_⊥²) + w_∥', note: 'Wind triangle (constant airspeed).' },
+      { expression: 'v_i = T / (2 ρ A √(V² + v_i²))', note: 'Induced velocity in forward flight (Glauert).' },
+      { expression: 'E = Σ P_i t_i ≤ E_usable (1 − r)', note: 'Energy check with reserve.' },
+    ],
+    variables: [
+      { symbol: 's_w, s_h', meaning: 'Sensor width and height', unit: 'm' },
+      { symbol: 'f', meaning: 'Real focal length', unit: 'm' },
+      { symbol: 'N_w', meaning: 'Pixels across the image', unit: '—' },
+      { symbol: 'o_f, o_s', meaning: 'Front and side overlap', unit: '—' },
+      { symbol: 'w_∥, w_⊥', meaning: 'Wind along and across the track', unit: 'm/s' },
+    ],
+    example: () => {
+      const gsd = (0.0132 * 100) / (0.0088 * 5472);
+      const W = (0.0132 * 100) / 0.0088;
+      const L = (0.0088 * 100) / 0.0088;
+      return {
+        title: 'A 1-inch 20 MP camera at 100 m over a 300 × 400 m field',
+        steps: [
+          `GSD = 13.2 mm × 100 m / (8.8 mm × 5472) = ${n(gsd * 100, 3)} cm per pixel.`,
+          `Footprint ${n(W, 3)} m across and ${n(L, 3)} m along the line.`,
+          `With 75 % front overlap a photo every ${n(L * 0.25, 3)} m — at 10 m/s every ${n((L * 0.25) / 10, 3)} s, fine for a camera that needs 2 s.`,
+          `With 65 % side overlap the lines are ${n(W * 0.35, 3)} m apart: about ${Math.ceil(300 / (W * 0.35))} lines across a 300 m wide field.`,
+          'Downwind in a 4 m/s wind a fixed wing at 13 m/s airspeed makes 17 m/s over the ground — check the camera still keeps up.',
+        ],
+      };
+    },
+    calculator: 'gsd',
+    practical: [
+      'Use the camera\'s real focal length and sensor size from its datasheet; 35 mm-equivalent numbers give a wrong GSD.',
+      'Fly lines across the wind when possible, so ground speed stays even and the camera keeps up downwind.',
+      'Add ground control points for accurate maps; GSD is resolution, not accuracy.',
+      'Check airspace, permissions and privacy rules before every survey; verify the exported plan in the ground station.',
+    ],
+    mistakes: [
+      'Using the 35 mm-equivalent focal length in the GSD formula.',
+      'Too little overlap over trees, water or uniform crops, where matching is hard (use more).',
+      'Planning at the battery\'s full energy with no reserve for wind and the return.',
+      'Forgetting that height above ground changes over hills; a constant altitude gives an uneven GSD.',
+    ],
+    quiz: [
+      {
+        question: 'Doubling the flight height, the GSD:',
+        options: ['Halves', 'Doubles', 'Stays the same', 'Quadruples'],
+        answer: 1,
+        explanation: 'GSD = s_w H/(f N_w) is proportional to H.',
+      },
+      {
+        question: 'Raising side overlap from 60 % to 80 % makes the number of lines roughly:',
+        options: ['Half', 'Double', 'The same', 'Four times'],
+        answer: 1,
+        explanation: 'Line spacing W(1 − o_s) falls from 0.4W to 0.2W, so twice as many lines.',
+      },
+      {
+        question: 'A multirotor\'s power in level flight between hover and about 10 m/s usually:',
+        options: ['Rises steadily', 'Falls first, then rises', 'Stays constant', 'Falls to zero'],
+        answer: 1,
+        explanation: 'Induced power falls with speed (translational lift) before parasite drag takes over.',
+      },
+    ],
+    references: [
+      'ASPRS, Manual of Photogrammetry; Pix4D and OpenDroneMap documentation on GSD and overlap.',
+      'J. G. Leishman, Principles of Helicopter Aerodynamics — forward-flight induced velocity (Glauert).',
+      'QGroundControl Plan file format and MAVLink mission protocol documentation.',
+      'Directorate General of Civil Aviation (India), Drone Rules 2021 and the Digital Sky airspace map.',
+    ],
+  },
 ]);
 
 export const LEARNING_PATHS = Object.freeze([
@@ -975,10 +1064,11 @@ export const LEARNING_PATHS = Object.freeze([
   { title: 'RF links and software-defined radio', build: 7 },
   { title: 'Aerodynamics and structures', lessons: ['aerodynamics-stability', 'structures-sizing'], status: 'available' },
   { title: 'Flight dynamics and control', lessons: ['mass-balance-dynamics'], status: 'available' },
+  { title: 'Payloads and mission planning', lessons: ['payload-mission'], status: 'available' },
   { title: 'Computer vision and sensor fusion', build: 8 },
   { title: 'Navigation, autonomy and edge AI', build: 9 },
   { title: 'Digital twins', build: 10 },
-  { title: 'Micro aerial vehicles', build: 6 },
+  { title: 'Micro aerial vehicles', build: 8 },
 ]);
 
 export function getLesson(id) {

@@ -246,7 +246,7 @@ Ideal hover power ignores every loss.
 **Limitations.**
 - Steady-state, worst-case currents only. No transients, inrush, cable losses, regulator thermal limits or ground loops.
 - The motor current comes from the user's estimate until the propulsion models of Build 4.
-- The link budget and SDR visualisations follow in Build 7.
+- The link budget and SDR visualisations follow in Build 8.
 
 ## 7. Propulsion, battery, mass and endurance — `js/engineering/propulsion.js` (Build 4)
 
@@ -493,6 +493,84 @@ Simulation only: never connected to a real aircraft or flight controller.
 
 **Tests.** `tests/engineering/dynamics.test.mjs`.
 
-## 14. Planned models (not implemented)
+## 14. OpenVSP bridge — `js/engineering/openvsp.js` (Build 6)
 
-Camera geometry and GSD, mission energy and waypoints (Build 7); propeller at forward speed for lift rotors in edgewise flight and multirotor forward-flight drag (Build 7); full nonlinear fixed-wing simulation with an autopilot (Build 10, digital twin). Each will be added to this document, with tests, before it is used.
+Writes an OpenVSP AngelScript (`.vspscript`) that rebuilds the conceptual geometry. It creates:
+- WING geometries (wing, tail surfaces), with `Span` per side, `Root_Chord`, `Tip_Chord`, leading-edge `Sweep` and `Dihedral` in group `XSec_1`;
+- POD geometries (fuselage, booms) with `Length` and `FineRatio`;
+- PROP geometries (rotor discs).
+
+Positions are set in `XForm`, with X_vsp = −x (OpenVSP X points aft). Sections are flat plates; set aerofoils and details in OpenVSP. Tests: `tests/engineering/openvsp.test.mjs`.
+
+## 15. Payload: imaging-camera geometry — `js/engineering/payload.js` (Build 7)
+
+Pinhole camera, nadir, flat ground, sensor long side across the track.
+- GSD = s_w H / (f N_w); footprint W = s_w H/f across, L = s_h H/f along.
+- Photo spacing d_p = L(1 − o_f); line spacing d_l = W(1 − o_s).
+- Trigger interval t_p = d_p/V_g; motion blur b = V_g t_e / GSD_along (pixels).
+- Field of view = 2 atan(s/(2f)); coverage rate = d_l V_g.
+- Height for a target GSD: H = GSD* f N_w / s_w.
+
+Camera presets are illustrative typical values (1-inch 20 MP, APS-C 24 MP, 1/2.3-inch 12 MP, 640 × 512 thermal with 12 µm pixels, 5-band multispectral).
+
+**Mass and power.** "Add to the parts list" creates a `payload` component (mass, current = P/U, supply range ±15 %), powers it from a rail whose voltage fits, and gives it a PWM trigger from the flight controller. It links the part so later changes can be synced. The mass budget (§7) counts the payload target only for the mass not yet listed as `payload` parts, so nothing is counted twice.
+
+**Checks.**
+- PL-INT-001: the camera cannot keep up (error).
+- PL-BLUR-001: blur above 1 px. PL-BLUR-002: blur above 0.5 px (info).
+- PL-GSD-001: coarser than the target GSD.
+- PL-OVL-001: low overlap (info).
+
+**Tests.** `tests/engineering/payload.test.mjs`.
+
+## 16. Mission planning and energy — `js/engineering/mission.js` (Build 7)
+
+**Area.** Either a rotated rectangle (centre, width, length, rotation clockwise from north) or a polygon of 3–200 lat/lon points, entered as text or pasted from KML. It is mapped to a local east–north plane: x = Δλ R cos φ₀, y = Δφ R with R = 6 371 008.8 m (equirectangular; error < 0.1 % for areas of a few km). The area comes from the shoelace formula.
+
+**Pattern.**
+- Lawn-mower lines run along the chosen heading, or along the longest polygon edge.
+- Line spacing comes from the camera (§15), or is your value when there is no camera.
+- Lines are centred across the area and clipped to the polygon (outermost intersections), flown in alternating directions.
+- Home is set back from the first line by the take-off offset.
+
+**Wind triangle.** Wind w blows from ψ_w. A track of heading χ has components w_∥ (along) and w_⊥ (across).
+- Fixed wing and VTOL in wing-borne flight hold airspeed V_a: V_g = √(V_a² − w_⊥²) + w_∥. The track is impossible when |w_⊥| ≥ V_a or V_g ≤ 0.
+- Multirotors hold ground speed V_g: V_a = |V_g t̂ − w|.
+
+**Electrical power at airspeed V.**
+- Fixed wing: P = P_req(V)/η + P_av. P_req comes from the drag polar (§9), η = T V / P_propulsive at the cruise operating point (§7), and V ≥ 1.2 V_s. Climb adds W ẇ/η. VTOL climbs and descends in hover: P_hover + W ẇ/0.5 and 0.8 P_hover.
+- Multirotor: P = (T v_i + D V)/η_h + P_av, with:
+  - D = ½ρ C_D A V² (frontal area estimate as in §13);
+  - T = √(W² + D²);
+  - v_i from Glauert's v_i = T/(2ρA√(V² + v_i²)) (fixed-point iteration);
+  - η_h = P_ideal,hover / P_hover,electrical;
+  - descent 0.8 × hover rotor power.
+
+**Phases.**
+- Climb and descent: 3 m/s for fixed wings; climb 2 m/s and descent 1.5 m/s for multirotors and VTOL.
+- Transit, survey lines and turns. Fixed-wing turns cover max(chord, π max(R, d_l/2)) with R = V²/(g tan 30°). Multirotors stop and turn: chord/V_g + V + 2 s.
+- E = Σ P t. Flights needed n = ⌈E / (E_usable(1 − r))⌉. Photos = survey distance / d_p + one per line.
+- Best-range and best-endurance airspeeds come from scanning P(V) and P(V)/V.
+
+**Checks.**
+- MS-WIND-001: a track cannot be flown (error).
+- MS-ENERGY-001: one battery is not enough (error for a single flight, warning when more flights are needed).
+- MS-WIND-002: wind above the design target.
+- MS-SPD-001: survey speed below 1.2 V_s.
+- MS-TILT-001: multirotor tilt above 35°.
+- MS-ALT-001: above 120 m AGL (info; check local rules, e.g. India's Drone Rules 2021 and Digital Sky).
+- MS-CAM-001: downwind ground speed too fast for the camera.
+
+**Weather.** "Get the forecast wind" reads the Open-Meteo forecast API (`api.open-meteo.com`, no key) for the area centre, at 10, 80 or 120 m nearest the flight height, for the current hour. It is model data: check a local forecast before flying.
+
+**Exports.**
+- QGroundControl `.plan`: plan version 1, mission version 2, with `firmwareType` 3 (ArduPilot) or 12 (PX4) and `vehicleType` 1, 2 or 22 (VTOL). Items: NAV_TAKEOFF 22 (NAV_VTOL_TAKEOFF 84), NAV_WAYPOINT 16 at the start and end of each line, DO_SET_CAM_TRIGG_DIST 206 on/off around each line, and NAV_RETURN_TO_LAUNCH 20. Heights are relative to home (frame 3). The geofence is the area polygon.
+- KML: the area polygon, the flight path (heights relative to the ground) and the take-off point.
+
+Always check the exported plan in the ground station.
+
+**Tests.** `tests/engineering/mission.test.mjs`.
+
+## 17. Planned models (not implemented)
+
+RF link budget and software-defined radio (Build 8); Micro Drone Laboratory (Build 8); computer vision and sensor fusion (Build 8); full nonlinear fixed-wing simulation with an autopilot (Build 10, digital twin). Each will be added to this document, with tests, before it is used.

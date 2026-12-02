@@ -35,6 +35,8 @@ import { analyseStructures } from './engineering/structures.js';
 import { evaluateFormulas } from './engineering/custom-formulas.js';
 import { analyseMassProperties } from './engineering/mass-properties.js';
 import { analyseDynamics } from './engineering/dynamics.js';
+import { analysePayload } from './engineering/payload.js';
+import { planMission } from './engineering/mission.js';
 import { REQUIREMENT_KEYS } from './engineering/requirements.js';
 import { getModule } from './modules/module-registry.js';
 import * as dashboardView from './modules/dashboard.js';
@@ -53,20 +55,22 @@ import * as structuresView from './modules/structures.js';
 import * as formulasView from './modules/formulas.js';
 import * as balanceView from './modules/balance.js';
 import * as dynamicsView from './modules/flight-dynamics.js';
+import * as payloadView from './modules/payload.js';
+import * as missionView from './modules/mission.js';
 import * as summaryView from './modules/summary.js';
 import { downloadJSON, pickFile, readFileText, timestampForFile } from './utils/file.js';
 import { slugify } from './utils/format.js';
 import { APP_NAME, APP_VERSION, BUILD_NUMBER } from './version.js';
 
-const VIEWS = { dashboard: dashboardView, projects: projectsView, settings: settingsView, learning: learningView, architecture: architectureView, 'design-studio': designStudioView, avionics: avionicsView, components: componentLibraryView, propulsion: propulsionView, power: propulsionView, sounding: soundingView, summary: summaryView, aerodynamics: aerodynamicsView, structures: structuresView, formulas: formulasView, balance: balanceView, 'flight-dynamics': dynamicsView };
+const VIEWS = { dashboard: dashboardView, projects: projectsView, settings: settingsView, learning: learningView, architecture: architectureView, 'design-studio': designStudioView, avionics: avionicsView, components: componentLibraryView, propulsion: propulsionView, power: propulsionView, sounding: soundingView, summary: summaryView, aerodynamics: aerodynamicsView, structures: structuresView, formulas: formulasView, balance: balanceView, 'flight-dynamics': dynamicsView, payload: payloadView, mission: missionView };
 
 const EMPTY_EVALUATION = Object.freeze({ checks: [], derived: [], completeness: { set: 0, total: REQUIREMENT_KEYS.length } });
 
 /** One design review from the requirement checks and the geometry checks. */
-function combineReview(requirements, geometry, electrical, propulsion, sounding, aerodynamics = null, structures = null, massProperties = null, dynamics = null) {
-  const parts = [geometry, electrical, propulsion, massProperties, aerodynamics, structures, dynamics, sounding].filter(Boolean);
+function combineReview(requirements, geometry, electrical, propulsion, sounding, aerodynamics = null, structures = null, massProperties = null, dynamics = null, payload = null, mission = null) {
+  const parts = [geometry, electrical, propulsion, massProperties, aerodynamics, structures, dynamics, payload, mission, sounding].filter((p) => p && Array.isArray(p.checks));
   const checks = [...requirements.checks, ...parts.flatMap((p) => p.checks)].sort((a, b) => SEVERITY_ORDER[a.severity] - SEVERITY_ORDER[b.severity]);
-  return { ...requirements, checks, derived: [...requirements.derived, ...parts.flatMap((p) => p.derived)], geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics };
+  return { ...requirements, checks, derived: [...requirements.derived, ...parts.flatMap((p) => p.derived)], geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics, payload, mission };
 }
 
 /** Add the user's own formulas (results and limit checks) to the review. */
@@ -472,9 +476,24 @@ async function boot() {
     compute: (dynamics, geometry, configuration, aerodynamics, massProperties, propulsionModule, propulsion, requirements) => analyseDynamics({ dynamics, geometry, configuration, aerodynamics, massProperties, propulsionModule, propulsion, requirements }),
     meta: { title: 'Flight dynamics', model: 'Linearised modes and 6-DoF hover simulation (docs/engineering-models.md §13)' },
   });
+  store.define('surveySpeed', {
+    deps: [['modules', 'mission'], 'requirements', { node: 'geometry' }],
+    compute: (mission, requirements, geometry) => mission?.settings?.speed ?? requirements?.cruiseSpeed?.value ?? (geometry?.wing ? 15 : 8),
+    meta: { title: 'Survey speed', model: 'Mission speed, else the cruise-speed target' },
+  });
+  store.define('payload', {
+    deps: [['modules', 'payload'], ['modules', 'mission'], { node: 'surveySpeed' }, ['modules', 'components']],
+    compute: (payload, mission, speed, components) => analysePayload({ payload, height: mission?.settings?.altitude ?? 100, speed, components }),
+    meta: { title: 'Payload', model: 'Camera geometry: GSD, footprint, overlap, blur (docs/engineering-models.md §15)' },
+  });
+  store.define('mission', {
+    deps: [['modules', 'mission'], { node: 'payload' }, { node: 'geometry' }, { node: 'propulsion' }, { node: 'aeroModel' }, 'requirements', { node: 'surveySpeed' }],
+    compute: (mission, payloadResult, geometry, propulsion, aero, requirements, speed) => (mission && geometry && propulsion?.mass ? planMission({ mission: { ...mission, settings: { ...mission.settings, speed } }, payloadResult, geometry, propulsion, aero, mass: propulsion.mass.total, requirements }) : null),
+    meta: { title: 'Mission plan', model: 'Survey pattern, wind, mission energy (docs/engineering-models.md §16)' },
+  });
   store.define('baseReview', {
-    deps: [{ node: 'requirements' }, { node: 'geometry' }, { node: 'electrical' }, { node: 'propulsion' }, { node: 'sounding' }, { node: 'aerodynamics' }, { node: 'structures' }, { node: 'massProperties' }, { node: 'dynamics' }],
-    compute: (requirements, geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics) => combineReview(requirements, geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics),
+    deps: [{ node: 'requirements' }, { node: 'geometry' }, { node: 'electrical' }, { node: 'propulsion' }, { node: 'sounding' }, { node: 'aerodynamics' }, { node: 'structures' }, { node: 'massProperties' }, { node: 'dynamics' }, { node: 'payload' }, { node: 'mission' }],
+    compute: (requirements, geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics, payload, mission) => combineReview(requirements, geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics, payload, mission),
     meta: { title: 'Design review (models)', model: 'Requirement, geometry, electrical, propulsion, aerodynamic, structural and mission checks' },
   });
   store.define('formulas', {
@@ -499,6 +518,8 @@ async function boot() {
     formulas: () => (store.hasDocument ? store.derive('formulas') : null),
     massProperties: () => (store.hasDocument ? store.derive('massProperties') : null),
     dynamics: () => (store.hasDocument ? store.derive('dynamics') : null),
+    payload: () => (store.hasDocument ? store.derive('payload') : null),
+    mission: () => (store.hasDocument ? store.derive('mission') : null),
   };
 
   ctx.actions = createActions(ctx);

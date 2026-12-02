@@ -2,6 +2,37 @@
 
 All notable changes to AEROLAB X are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.8.0] — 2026-12-02 — Build 7: Payload Laboratory and Mission Planner
+
+### Added
+
+- **Payload Laboratory:**
+  - five illustrative camera classes (1-inch, APS-C, small 12 MP, thermal, multispectral) or your own datasheet values;
+  - ground sample distance, footprint, photo and line spacing, trigger interval, motion blur, field of view and coverage rate, with a footprint diagram;
+  - "Fly at X m" for a target GSD;
+  - **Add to the parts list:** the camera becomes a linked payload part, powered from a suitable rail and triggered by the flight controller, so its mass and power enter every budget.
+
+  Five new checks.
+- **Mission Planner** (planning aid):
+  - survey a rectangle, or paste a polygon as lat/lon lines or KML;
+  - lawn-mower lines spaced from the camera overlap;
+  - wind triangle: fixed wings hold airspeed, multirotors hold ground speed and tilt; **Get the forecast wind** from Open-Meteo at the flight height;
+  - time, energy per phase, flights needed, photos, and power-versus-speed charts with best-range and best-endurance speeds;
+  - export a **QGroundControl `.plan`** (ArduPilot or PX4, multirotor, fixed wing or VTOL) and **KML** for Google Earth.
+
+  Seven new checks, including the 120 m height note (India Drone Rules 2021).
+- **Multirotor forward flight:** induced velocity from Glauert's model plus body drag.
+- Lesson "Payloads and mission planning", with a GSD calculator; seven more built-in formulas (57 in all).
+- The survey quadcopter and mapping wing examples now carry cameras.
+- Project schema **v8** (`modules.payload`, `modules.mission`).
+
+### Changed
+
+- The design flow has 13 steps (Payload is optional).
+- The payload mass target counts only mass not yet listed as payload parts, so nothing is counted twice.
+- The Design Summary lists GSD, line spacing, mission time, energy and flights.
+- Content Security Policy allows `https://api.open-meteo.com` for the forecast.
+
 ## [0.7.0] — 2026-11-26 — Build 6: Mass & balance, flight dynamics, OpenVSP
 
 ### Added

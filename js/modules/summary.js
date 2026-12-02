@@ -70,6 +70,8 @@ export async function mount(container, ctx) {
     pushDerived(ctx.engineering.massProperties(), ['mp-cg-x', 'mp-cg-z', 'mp-ixx', 'mp-iyy', 'mp-izz', 'mp-hover-split']);
     pushDerived(ctx.engineering.dynamics(), ['dy-sp-zeta', 'dy-ph-zeta', 'dy-dr-zeta', 'dy-spiral', 'dy-h-climb', 'dy-h-gust', 'dy-h-sat']);
     pushDerived(ctx.engineering.aerodynamics(), ['ae-cd0', 'ae-ldmax', 'ae-ld-cruise', 'ae-vs', 'ae-sm']);
+    pushDerived(ctx.engineering.payload(), ['pl-gsd', 'pl-line-spacing', 'pl-interval']);
+    pushDerived(ctx.engineering.mission(), ['ms-area', 'ms-time', 'ms-energy', 'ms-flights']);
     pushDerived(ctx.engineering.structures(), ['st-spar-tube', 'st-spar-ms', 'st-spar-defl', 'st-arm-tube', 'st-arm-ms', 'st-arm-freq']);
     const own = (review.formulas?.derived ?? []);
     pushDerived(sounding, ['sd-burst', 'sd-ascenttime', 'sd-stall-loss', 'sd-maxmach', 'sd-re', 'sd-glide-range', 'sd-pow-range']);

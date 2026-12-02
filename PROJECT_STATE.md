@@ -4,8 +4,8 @@ Single source of truth for where development stands. Read this at the start of e
 
 | Item | State |
 |---|---|
-| Current build | **Build 6 — Mass & balance, flight dynamics, OpenVSP: complete** (Builds 1–5 complete; Build 13 started early) |
-| Application version | 0.7.0 (Build 6) |
+| Current build | **Build 7 — Payload Laboratory and Mission Planner: complete** (Builds 1–6 complete; Build 13 started early) |
+| Application version | 0.8.0 (Build 7) |
 | Licence | Apache-2.0 (LICENSE, NOTICE, CITATION.cff) since v0.4.0 |
 | Repository | `batraamul/Drone_Design` — was empty at inspection (2026-11-21); nothing to preserve |
 | Current commit | Build 1 on `main`, pushed 2026-11-22; GitHub Actions "Test and build" job passed on GitHub |
@@ -53,7 +53,7 @@ Single source of truth for where development stands. Read this at the start of e
   - battery current, power and life.
 
   Checks AV-PWR-000…008, AV-IF-001…004 and AV-DATA-001/002 feed the shared design review (store node `electrical`).
-- Avionics Laboratory (partial: link budget and SDR in Build 7): toolbar (library, custom, example set), block diagram, component editors, connections, power-budget table with utilisation bars, compatibility checks.
+- Avionics Laboratory (partial: link budget and SDR in Build 8): toolbar (library, custom, example set), block diagram, component editors, connections, power-budget table with utilisation bars, compatibility checks.
 - Component Library (partial: motors and propellers in Build 4): search and type filter, specification summaries, add to project.
 - Lesson "Avionics power budgets, regulators and logic levels" with a regulator and battery-life calculator; 7 new glossary terms.
 - Licence: Apache-2.0 with NOTICE and CITATION.cff. Roadmap extended with Builds 13 (stratospheric sounding), 14 (defence-style assurance, civilian scope) and 15 (open publication). The Stratospheric Sounding Lab appears as a planned module (21 navigation entries).
@@ -143,9 +143,26 @@ Single source of truth for where development stands. Read this at the start of e
 - **Lessons:** "Matching motor, propeller and battery" (motor calculator) and "Balloon-launched glide-sondes" (balloon calculator).
 - **Applications** now include non-weapon defence roles (logistics, surveillance and reconnaissance, met support, high-altitude operations) and disaster relief; the scope text is updated. Weapons, targeting and harmful payloads remain excluded.
 
+## Completed (v0.8.0 — Build 7)
+
+- **Payload Laboratory** (`js/engineering/payload.js`, page `js/modules/payload.js`, route `payload`):
+  - five illustrative camera classes or your own datasheet values;
+  - GSD, footprint, photo and line spacing, trigger interval, motion blur, field of view, coverage rate, height for a target GSD;
+  - "Add to the parts list" creates a linked payload part (rail, PWM trigger); the payload target only counts mass not yet listed as parts.
+
+  Checks PL-*.
+- **Mission Planner** (`js/engineering/mission.js`, page `js/modules/mission.js`, route `mission`):
+  - rectangle or polygon area (paste lat/lon or KML), lawn-mower lines from the camera spacing;
+  - wind triangle (fixed wings hold airspeed, multirotors hold ground speed), forecast wind from Open-Meteo;
+  - energy per phase, flights needed, photos, best-range and best-endurance speeds; multirotor forward flight with Glauert induced velocity;
+  - QGroundControl `.plan` (ArduPilot/PX4, VTOL) and KML export.
+
+  Checks MS-*.
+- Schema v8 (`modules.payload`, `modules.mission`); survey-quad and mapping-wing examples carry cameras; 13-step design flow; lesson "Payloads and mission planning" with a GSD calculator; 7 new formulas (57 in all).
+
 ## Pending modules
 
-Avionics link budget and SDR (Build 7) · Payload Laboratory and Mission Planner (Build 7) · Multirotor forward-flight drag (Build 7) · Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory (Build 7) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Payload Laboratory, Mission Planner (Build 7) · AI & Autonomous Intelligence Lab (Builds 8–10) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
+Avionics link budget and SDR (Build 8) · Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory (Build 8) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · AI & Autonomous Intelligence Lab (Builds 8–10) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
 
 ## Known issues and limitations
 
@@ -159,7 +176,8 @@ Avionics link budget and SDR (Build 7) · Payload Laboratory and Mission Planner
 - Flight dynamics: concept-level derivatives (strip theory, tail-volume methods), I_xz neglected in the lateral modes, linear fixed-wing responses; the hover controller is an idealised cascaded PID (no sensor noise, estimator or delays). For understanding and comparison only.
 - Mass & balance: structure is distributed by fixed shares; component boxes are point masses.
 - Structures: round tubes and beam theory only; no torsion, joints, skins or buckling.
-- Multirotor forward-flight drag is not modelled yet (Build 7).
+- Mission planning: flat earth near the area, constant wind, no terrain following or obstacles; exported plans must be checked in the ground station. Forecast wind is model data.
+- Payload: pinhole nadir camera; no gimbal, lens distortion or rolling-shutter model.
 - Component data merges as one unit in Drive sync: if two devices edit components at the same time, the later edit set wins. Other project fields still merge field by field.
 - When a Drive merge combines a category change with a layout edit from another device, the Architecture page asks for a layout. This is handled, but the user has to choose one.
 - Projects are per browser and per origin (hosted site vs. localhost); move them with backups.
@@ -189,4 +207,4 @@ Avionics link budget and SDR (Build 7) · Payload Laboratory and Mission Planner
 
 ## Next exact task
 
-**Build 7, task 1:** Payload Laboratory: camera geometry, field of view, ground sample distance and overlap, with payloads feeding the mass and power budgets. Then the Mission Planner (survey patterns, mission energy, QGroundControl/KML export). See `docs/roadmap.md` (Build 7 plan).
+**Build 8, task 1:** Micro Drone Laboratory: low-Reynolds-number propellers, small-motor scaling and indoor flight time. Then the RF link budget. See `docs/roadmap.md` (Build 8 plan).

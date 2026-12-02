@@ -3,7 +3,8 @@
  *
  *   1 Mission & targets → 2 Layout & geometry → 3 Avionics → 4 Propulsion & energy
  *   → 5 Mass & balance → 6 Aerodynamics (winged aircraft) → 7 Structures → 8 Flight dynamics
- *   → 9 3D review → 10 Balloon mission (optional) → 11 Summary & build sheet
+ *   → 9 Payload (optional) → 10 Mission → 11 3D review → 12 Balloon mission (optional)
+ *   → 13 Summary & build sheet
  *
  * Each step has a plain-language goal, a "done when" rule evaluated from the project,
  * and the lesson that explains it. flowBar() is placed at the top of every design page.
@@ -110,6 +111,32 @@ export const FLOW_STEPS = Object.freeze([
       return errorsFrom(d) ? 'problem' : 'done';
     },
     lesson: 'mass-balance-dynamics',
+  },
+  {
+    id: 'payload',
+    title: 'Payload',
+    goal: 'Optional: choose a camera and see the ground resolution, coverage and what it adds to the aircraft.',
+    route: () => ['payload'],
+    status: (ctx) => {
+      const r = ctx.engineering.payload();
+      if (!r || r.status !== 'ok') return 'skipped';
+      if (errorsFrom(r)) return 'problem';
+      return r.linked ? 'done' : 'started';
+    },
+    lesson: 'payload-mission',
+  },
+  {
+    id: 'mission',
+    title: 'Mission',
+    goal: 'Plan a survey: pattern, wind, time and energy against the battery; export for your ground station.',
+    route: () => ['mission'],
+    status: (ctx) => {
+      const m = ctx.engineering.mission();
+      if (!m || m.status === 'no-lines') return 'todo';
+      if (errorsFrom(m)) return 'problem';
+      return 'done';
+    },
+    lesson: 'payload-mission',
   },
   {
     id: 'design-studio',

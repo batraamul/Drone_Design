@@ -1594,3 +1594,26 @@ line.view2d__rotor--cruise {
 .chart__line--extra { stroke: var(--warn); opacity: 0.9; }
 .chart__line--dashed { stroke-dasharray: 5 4; }
 .chart__legend text { font: 600 10px var(--font-mono); fill: var(--text-3); }
+
+/* ==== Build 7: Payload Laboratory, Mission Planner ======================================== */
+.fp { margin: 0; display: grid; gap: 4px; max-width: 460px; }
+.fp svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
+.fp__photo { stroke-width: 1.5; }
+.fp__photo--a { fill: color-mix(in srgb, var(--accent) 18%, transparent); stroke: var(--accent); }
+.fp__photo--b { fill: color-mix(in srgb, var(--accent-3, #3b82f6) 18%, transparent); stroke: var(--accent-3, #3b82f6); }
+.fp__photo--c { fill: color-mix(in srgb, var(--warn) 14%, transparent); stroke: var(--warn); stroke-dasharray: 5 3; }
+.fp__label { font: 600 11px var(--font-mono); fill: var(--text-2); }
+.fp__track { stroke: var(--text-3); stroke-dasharray: 3 4; }
+.plan-figure { margin: 0; display: grid; gap: 4px; }
+.plan { width: 100%; height: auto; max-height: 520px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
+.plan__area { fill: color-mix(in srgb, var(--accent) 10%, transparent); stroke: var(--accent); stroke-width: 1.5; }
+.plan__leg { stroke-linecap: round; }
+.plan__leg--survey { stroke: var(--ok); stroke-width: 2.5; }
+.plan__leg--turn { stroke: var(--text-3); stroke-width: 1.2; }
+.plan__leg--transit { stroke: var(--warn); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.plan__home { fill: var(--bg-1); stroke: var(--warn); stroke-width: 2.5; }
+.plan__label { font: 600 11px var(--font-mono); fill: var(--text-2); }
+.plan__north path { fill: var(--text-2); }
+.plan__wind path { stroke: var(--accent-3, #3b82f6); stroke-width: 3; }
+.plan__wind circle { fill: var(--accent-3, #3b82f6); }
+.plan__scale path { stroke: var(--text-2); stroke-width: 2; }

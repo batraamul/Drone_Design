@@ -125,7 +125,7 @@ export const MODULES = Object.freeze([
       'Flight controller, MCU/processor, clock, memory, real-time and data-logging considerations.',
       'PWM, UART, SPI, I²C, CAN, Ethernet and USB interface modelling with compatibility checks.',
       'Navigation and sensor catalogue (IMU, GNSS, barometer, magnetometer, airspeed, optical flow, LiDAR) with sourced specifications only.',
-      'Interactive block diagram with voltage domains and power draw (Build 3); telemetry link budget and educational SDR visualisations (Build 7).',
+      'Interactive block diagram with voltage domains and power draw (Build 3); telemetry link budget and educational SDR visualisations (Build 8).',
     ],
     dependsOn: ['components'],
     dataShared: ['avionics', 'powerLoads'],
@@ -227,7 +227,7 @@ export const MODULES = Object.freeze([
     title: 'Payload Laboratory',
     icon: 'camera',
     group: 'operations',
-    status: 'planned',
+    status: 'partial',
     builds: [7],
     summary: 'Civilian cameras, mapping sensors and scientific instruments with camera geometry calculations.',
     scope: [
@@ -243,7 +243,7 @@ export const MODULES = Object.freeze([
     title: 'Mission Planner',
     icon: 'route',
     group: 'operations',
-    status: 'planned',
+    status: 'partial',
     builds: [7],
     summary: 'Civilian waypoint, survey and search-pattern missions with energy and weather feasibility.',
     scope: [

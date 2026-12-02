@@ -198,7 +198,8 @@ export function massItems({ geometry, components, propulsion, requirements = {},
     const position = validPoint(user) ? { ...user } : defaultPlacement(c, geometry, idx);
     items.push({ id: c.id, componentId: c.id, label: qty > 1 ? `${c.name} × ${qty}` : c.name, group: typeLabel, mass: unit * qty, position, movable: true, auto: !validPoint(user), type: c.type });
   }
-  const payload = requirements.payloadMass?.value ?? 0;
+  const payloadParts = (components?.items ?? []).filter((c) => c.type === 'payload').reduce((sum, c) => sum + (c.specs?.mass ?? 0) * (c.quantity ?? 1), 0);
+  const payload = Math.max(0, (requirements.payloadMass?.value ?? 0) - payloadParts);
   if (payload > 0) {
     const user = massProperties?.payload;
     items.push({ id: 'payload-target', label: 'Payload (target)', group: 'Payload', mass: payload, position: validPoint(user) ? { ...user } : defaultPayloadPlacement(geometry), movable: true, auto: !validPoint(user) });

@@ -7,9 +7,9 @@
  */
 export const APP_NAME = 'AEROLAB X';
 export const APP_TAGLINE = 'Drone Design, Intelligence & Simulation Studio';
-export const APP_VERSION = '0.7.0';
-export const BUILD_NUMBER = 6;
-export const BUILD_NAME = 'Mass & balance, flight dynamics, OpenVSP';
+export const APP_VERSION = '0.8.0';
+export const BUILD_NUMBER = 7;
+export const BUILD_NAME = 'Payload Laboratory and Mission Planner';
 export const TOTAL_BUILDS = 12;
 
 /** Canonical hosted location (GitHub Pages project site). */

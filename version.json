@@ -1,8 +1,8 @@
 {
   "app": "AEROLAB X",
-  "version": "0.7.0",
-  "build": 6,
-  "buildName": "Mass & balance, flight dynamics, OpenVSP",
+  "version": "0.8.0",
+  "build": 7,
+  "buildName": "Payload Laboratory and Mission Planner",
   "commit": "dev",
   "builtAt": null
 }

@@ -15,7 +15,7 @@ export const DIMENSIONS = Object.freeze({
     label: 'Length',
     units: { m: 1, mm: 1e-3, cm: 1e-2, km: 1e3, ft: 0.3048, in: 0.0254, mi: 1609.344, nmi: 1852 },
   },
-  area: { si: 'm²', label: 'Area', units: { 'm²': 1, 'cm²': 1e-4, 'mm²': 1e-6, 'ft²': 0.09290304 } },
+  area: { si: 'm²', label: 'Area', units: { 'm²': 1, 'cm²': 1e-4, 'mm²': 1e-6, 'ft²': 0.09290304, ha: 1e4, 'km²': 1e6 } },
   volume: { si: 'm³', label: 'Volume', units: { 'm³': 1, L: 1e-3, mL: 1e-6, 'cm³': 1e-6 } },
   time: { si: 's', label: 'Time', units: { s: 1, ms: 1e-3, min: 60, h: 3600 } },
   speed: {

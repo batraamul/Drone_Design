@@ -80,7 +80,7 @@ flowchart TB
 | Heavy computation | Web Workers | Build 6 | Keeps UI responsive during simulation, optimisation and AI |
 | AI inference | ONNX Runtime Web (MIT): WebAssembly and WebGPU execution providers | Build 8 | Runs exported models locally; no proprietary API |
 | Optional training service | Local Python/PyTorch service on `localhost`, documented REST API, opt-in | Build 9 | For demanding training; core app stays useful without it |
-| Maps | Optional provider configured by the user (e.g. Leaflet, BSD-2); simulated terrain otherwise | Build 7 | No mandatory third-party service |
+| Maps | Optional provider configured by the user (e.g. Leaflet, BSD-2); simulated terrain otherwise | Later (plan drawn on a local plane in Build 7) | No mandatory third-party service |
 | Reports | Printable HTML + browser "Save as PDF"; CSV and JSON exports | Build 11 | No heavy PDF dependency unless print CSS proves insufficient |
 | Unit/integration tests | Node built-in test runner; `fake-indexeddb` (Apache-2.0) | Build 1 | Fast, dependency-light; IndexedDB logic tested in Node |
 | Browser tests | Playwright (Apache-2.0), Chromium | Build 1 | Real-browser acceptance tests, offline and mobile emulation |

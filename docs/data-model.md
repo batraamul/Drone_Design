@@ -2,11 +2,11 @@
 
 All engineering quantities are stored in **SI units**. Every document carries a schema version so it can be migrated forward.
 
-## 1. Project document (schema version 7)
+## 1. Project document (schema version 8)
 
 | Field | Type | Description |
 |---|---|---|
-| `schemaVersion` | integer | Document schema version (currently 7; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6) |
+| `schemaVersion` | integer | Document schema version (currently 8; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7) |
 | `id` | string `prj_…` | Stable project identifier |
 | `revision` | integer | Persistence revision; increments on every save; used for conflict detection |
 | `name` | string ≤ 120 | Project name |
@@ -108,6 +108,23 @@ The 5→6 migration picks an aerofoil preset for the layout: MH 45 for flying wi
 - `propeller.table` (optional): `[{ J, ct, cp }]`, 3–60 rows with J increasing. This is measured forward-speed data.
 - `cruise` (optional): `{ motor, propeller }` for VTOL layouts with separate cruise rotors. It has the same shape as the main motor and propeller, and may have its own `table`.
 - The 6→7 migration adds a cruise set to existing quadplanes.
+
+### Payload (`modules.payload`, schema 8)
+
+`{ camera: null | { name, catalogueId | null, provenance, source, specs }, componentId: string | null, settings: { frontOverlap, sideOverlap, exposureTime: s, targetGsd: m | null } }`
+
+- `specs`: `sensorWidth`, `sensorHeight`, `focalLength` (m), `imageWidth`, `imageHeight` (pixels, integers), `minInterval` (s), `mass` (kg), `power` (W), `supplyVoltage` (V).
+- `componentId` links the camera to a `payload` part in `modules.components`; a dangling link is cleared on import.
+- Overlaps are fractions (0.3–0.95).
+
+### Mission (`modules.mission`, schema 8)
+
+`{ area: { mode: 'rectangle' | 'polygon', centre: { lat, lon }, points: [{ lat, lon }] }, settings: { altitude, speed | null, width, length, rotation, heading | null, lineSpacing, windSpeed, windFrom, reserve, homeOffset }, autopilot: 'ardupilot' | 'px4' }`
+
+- Angles are radians clockwise from north; `windFrom` is where the wind blows from.
+- `speed: null` uses the cruise-speed target; `heading: null` follows the longest polygon edge (or the rectangle's long side).
+- A polygon needs 3–200 points; otherwise the area falls back to the rectangle.
+- The 7→8 migration adds both modules with defaults (no camera, a 300 m × 400 m rectangle).
 
 ### Your formulas (`modules.formulas`, schema 6)
 

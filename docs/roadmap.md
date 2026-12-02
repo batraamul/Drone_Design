@@ -6,11 +6,11 @@ Fifteen controlled builds: the twelve of the master prompt (§26) plus three ext
 |---|---|---|---|---|
 | 1 | Foundation | Repository inspection; application shell; navigation; dashboard; theme; project manager; IndexedDB; autosave; documentation | App launches, navigation works, projects create/save/reload, no critical console errors, tests pass | **Complete — deployed (v0.1.0–0.2.2)** |
 | 2 | Configuration and 3D design | Aircraft categories, configuration wizard, geometry parameters, initial 2D/3D conceptual models | Configurations persist and visualisations respond to parameter changes | **Complete — v0.3.0** (micro-lab models stay in Build 6) |
-| 3 | Avionics and electronics | Component catalogue, interfaces, block diagrams, power draw and compatibility checks | Components can be added, connected, saved and checked | **Complete — v0.4.0** (link budget and SDR in Build 7) |
+| 3 | Avionics and electronics | Component catalogue, interfaces, block diagrams, power draw and compatibility checks | Components can be added, connected, saved and checked | **Complete — v0.4.0** (link budget and SDR in Build 8) |
 | 4 | Propulsion and energy | Motor/propeller/battery models, mass and power budgets, endurance estimates | Equations tested and dependent project values update | **Complete — v0.5.0** (prop at forward speed with Build 5) |
 | 5 | Aerodynamics and structures | Wing geometry, aerodynamic estimates, CG and preliminary structural models | Plots update, units are correct and model limitations are documented | **Complete — v0.6.0** (CG from component placement, forward-speed propeller, OpenVSP bridge move to Build 6) |
 | 6 | Flight dynamics | Attitude/trajectory simulation, wind disturbance, response plots, deterministic scenarios | Reproducible simulation and visible response to parameter changes | **Complete — v0.7.0** (Micro Drone Lab moves to Build 7) |
-| 7 | Mission and payload | Civilian payloads, camera calculations, waypoints, profiles, weather inputs, mission feasibility | Payload mass/power affects aircraft budget and mission estimates | Next |
+| 7 | Mission and payload | Civilian payloads, camera calculations, waypoints, profiles, weather inputs, mission feasibility | Payload mass/power affects aircraft budget and mission estimates | **Complete — v0.8.0** (link budget, SDR and Micro Drone Lab move to Build 8) |
 | 8 | AI perception and health | Computer-vision demonstration, sensor-fusion comparisons, predictive maintenance, anomaly detection | ≥ 1 vision model or documented inference demo, two fusion approaches, a reproducible maintenance/anomaly example | Planned |
 | 9 | AI autonomy and edge computing | Benign path-planning comparisons, RL exercise, model benchmarking, edge deployment estimates | Two path planners, one safe RL exercise, transparent edge benchmark methodology | Planned |
 | 10 | Integrated digital twin | Geometry, dynamics, virtual sensors, camera stream, energy, simulation and AI outputs connected | Simulated aircraft state and AI results synchronised and saved | Planned |
@@ -74,13 +74,20 @@ Also in v0.5.0:
 4. **OpenVSP bridge:** `.vspscript` export of the geometry. Done.
 5. Micro Drone Laboratory: moved to Build 7.
 
-## Build 7 plan (next)
+## Build 7 (complete, v0.8.0)
 
-1. **Payload Laboratory:** camera geometry, field of view, ground sample distance, overlap; gimbal and sensor payloads feed the mass and power budgets. ← *next exact task*
-2. **Mission Planner:** waypoints and survey patterns (lawn-mower) from area and GSD; mission energy with climbs, turns, cruise and hover; wind; reserve; export to QGroundControl plan / KML.
-3. **Multirotor forward flight:** body and rotor drag in edgewise flight; best-range speed for multirotors.
-4. **Weather inputs:** ISA deviation and wind profile per mission; links to forecasts (Open-Meteo API).
-5. **Micro Drone Laboratory:** low-Re propellers, small-motor scaling, indoor flight time.
+1. **Payload Laboratory:** camera geometry, field of view, ground sample distance, overlap, motion blur; the camera becomes a part that feeds the mass and power budgets. Done.
+2. **Mission Planner:** rectangle or polygon area (KML paste), lawn-mower pattern from the camera, mission energy with climb, transit, lines, turns and descent; wind triangle; reserve; QGroundControl `.plan` and KML export. Done.
+3. **Multirotor forward flight:** Glauert induced velocity and body drag; best-range and best-endurance speeds. Done.
+4. **Weather inputs:** forecast wind from Open-Meteo at the flight height. Done (ISA deviation per mission: later).
+5. Micro Drone Laboratory, RF link budget and SDR: moved to Build 8.
+
+## Build 8 plan (next)
+
+1. **Micro Drone Laboratory:** low-Re propellers, small-motor scaling, indoor flight time. ← *next exact task*
+2. **RF link budget:** free-space and two-ray path loss, Fresnel clearance, fade margin, range for the chosen radios.
+3. **AI perception (simulation):** a documented computer-vision inference demo on sample imagery, linked to the camera GSD.
+4. **Sensor fusion:** complementary filter against an extended Kalman filter on simulated IMU/GNSS data.
 
 ## Extension builds 13–15 (detail)
 
