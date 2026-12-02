@@ -2,6 +2,19 @@
 
 All notable changes to AEROLAB X are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.14.0] — 2026-12-02 — Build 13: Stratospheric sounding
+
+### Added
+
+- **Balloon model validated** against published Totex/Kaymont data for nine balloons (350–4000 g). At the published ascent rate and mid payload, every predicted burst altitude is within 1 km of the published range. The validation table is on the Sounding page.
+- **Radiosonde (simulated):**
+  - the sonde measures temperature, humidity, pressure and wind during the ascent;
+  - temperature lag that grows with altitude, daytime solar heating, humidity lag that grows in the cold, and noise;
+  - optional lag correction;
+  - the WMO tropopause.
+- **WMO-style profile:** standard pressure levels (temperature, dew point, RH, wind) and the full 1 s profile. It downloads as a text file labelled "SIMULATED DATA" and can be imported again and overlaid.
+- Four more built-in formulas; project schema **v13** (`modules.sounding.radiosonde`).
+
 ## [0.13.0] — 2026-12-02 — Build 12: Release hardening
 
 ### Added

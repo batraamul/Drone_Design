@@ -16,7 +16,7 @@ Fifteen controlled builds: the twelve of the master prompt (§26) plus three ext
 | 10 | Integrated digital twin | Geometry, dynamics, virtual sensors, camera stream, energy, simulation and AI outputs connected | Simulated aircraft state and AI results synchronised and saved | **Complete — v0.11.0** |
 | 11 | Engineering intelligence and reports | Compatibility engine, warnings, sensitivity analysis, design comparison, FMEA, exportable reports | Warnings explainable; reports include assumptions and versioning | **Complete — v0.12.0** |
 | 12 | Release | Regression, performance, storage, UI, accessibility, browser and deployment testing; documentation; release | Clean deployment, stable application, verified update flow, documented limitations | **Complete — v0.13.0** |
-| 13 | Stratospheric sounding | Balloon ascent and burst model; release-to-glide transition; glide-back recovery simulation (low Reynolds number); radiosonde sensor models with error and lag; WMO-style profile export | Ascent rate and burst altitude agree with published balloon data within a stated tolerance; simulated profiles export and re-import; all simulated data labelled | **Started early in v0.5.0** (ascent, release, pull-out, glide, hybrid stage, wind-aware ascent) |
+| 13 | Stratospheric sounding | Balloon ascent and burst model; release-to-glide transition; glide-back recovery simulation (low Reynolds number); radiosonde sensor models with error and lag; WMO-style profile export | Ascent rate and burst altitude agree with published balloon data within a stated tolerance; simulated profiles export and re-import; all simulated data labelled | **Complete — v0.14.0** (9/9 Totex balloons within 1 km of the published burst range) |
 | 14 | Defence applications and assurance | Environmental and EMC qualification test planning (MIL-STD-810H, MIL-STD-461G, RTCA DO-160G-style matrices); reliability prediction and FMECA; requirements traceability and configuration management; link-security and GNSS-denied navigation research checklists | Every requirement traces to design data and a verification method; FMECA and reliability results reproducible; every checklist cites its source standard and revision | Planned |
 | 15 | Open publication | Validation benchmark suite against published data; usability-study kit; reproducible results package; Apache-2.0 release with CITATION.cff and archived DOI (Zenodo); manuscript for an IEEE Transactions venue | Benchmarks reproduce from a clean clone with one command; archived release with DOI; manuscript figures generated from the released code | Planned |
 
@@ -120,11 +120,18 @@ Also in v0.5.0:
 4. **Update flow:** a newer service worker is detected, offered and applied, and projects survive (isolated test server). Done.
 5. **Documentation:** `docs/user-guide.md` and `docs/known-limitations.md`. Done.
 
-## Build 13 plan (next)
+## Build 13 (complete, v0.14.0)
 
-1. **Burst validation:** balloon burst altitude and ascent rate against published manufacturer data, within a stated tolerance. ← *next exact task*
-2. **Radiosonde sensor models:** temperature, humidity and pressure errors and lags.
-3. **WMO-style profile:** export at standard pressure levels and re-import.
+1. **Burst validation:** nine Totex balloons (350–4000 g). At the published ascent rate and mid payload, all are within 1 km of the published burst range. Done.
+2. **Radiosonde sensors:** temperature lag growing with altitude, daytime solar heating, humidity lag growing in the cold, noise, GNSS wind; lag correction; WMO tropopause. Done.
+3. **WMO-style profile:** standard levels and the full 1 s profile in a labelled text format, exported and re-imported. Done.
+
+## Build 14 plan (next)
+
+1. **Qualification test planning:** environmental (MIL-STD-810H), EMC (MIL-STD-461G) and airborne-equipment (RTCA DO-160G) matrices driven by the design's environment. ← *next exact task*
+2. **Reliability and FMECA:** parts-count prediction, environment factor, k-out-of-N motors, mode criticality.
+3. **Traceability and configuration management:** requirement → design data → verification method → status; design baselines with differences.
+4. **Research checklists:** link security and GNSS-denied navigation, each item citing its source and revision.
 
 ## Extension builds 13–15 (detail)
 

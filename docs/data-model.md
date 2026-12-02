@@ -2,11 +2,11 @@
 
 All engineering quantities are stored in **SI units**. Every document carries a schema version so it can be migrated forward.
 
-## 1. Project document (schema version 12)
+## 1. Project document (schema version 13)
 
 | Field | Type | Description |
 |---|---|---|
-| `schemaVersion` | integer | Document schema version (currently 12; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8, 10 = Build 9, 11 = Build 10, 12 = Build 11) |
+| `schemaVersion` | integer | Document schema version (currently 13; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8, 10 = Build 9, 11 = Build 10, 12 = Build 11, 13 = Build 13) |
 | `id` | string `prj_…` | Stable project identifier |
 | `revision` | integer | Persistence revision; increments on every save; used for conflict detection |
 | `name` | string ≤ 120 | Project name |
@@ -160,6 +160,12 @@ The 9→10 migration fills them with defaults.
 - Fault times are measured from take-off; 0 means the fault is off.
 - A `RunRecord` is `{ id, at, appVersion, label, seed, outcome, reason, duration, distance, energyUsed, socEnd, photos, maxNavError, events, faults }`. At most 20 are kept.
 - The full timeline is not stored; it is regenerated from the settings and seed, or exported as JSON or CSV.
+
+### Radiosonde (`modules.sounding.radiosonde`, schema 13)
+
+`{ tempOffset: K, surfaceRH, surfaceWind: m/s, jetWind: m/s, tauT: s, tauU: s, daytime, correctLag, seed }`
+
+These are the settings of the simulated radiosonde flown during the balloon ascent. The 12→13 migration adds the defaults.
 
 ### Safety (`modules.safety`, schema 12)
 

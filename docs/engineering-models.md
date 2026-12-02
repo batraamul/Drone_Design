@@ -924,6 +924,56 @@ A JSON export carries the same data for other tools.
 
 **Tests.** `tests/engineering/reports.test.mjs`.
 
-## 29. Further work (beyond the fifteen builds)
+## 29. Radiosonde sensors, WMO-style profiles and balloon validation — `js/engineering/radiosonde.js` (Build 13)
+
+**Balloon validation.** Reference data are the published specifications of Totex latex sounding balloons (350–4000 g), as listed by Kaymont's reseller ("High altitude weather balloons (HAB)", the-rocketman.com, accessed 2026-12-02). Each entry gives the balloon mass, payload range, ascent rate (350 m/min; 320 m/min for 4000 g), burst diameter and burst-altitude range.
+- For each balloon, the free lift giving the published ascent rate at sea level is found by bisection, at the middle of the payload range, with C_D = 0.25, no flight train, and helium.
+- The model (§8) then predicts the burst altitude.
+- **Tolerance:** the prediction must lie within 1 km of the published range.
+- **Result:** 9 of 9 pass; 5 lie inside the range and 4 lie 0.7–0.9 km outside it. The 350 g and 600 g predictions are slightly high; the 1500–3000 g predictions are slightly low.
+- The application's default balloon C_D stays 0.3 (a conservative, lower burst); 0.25 reproduces the published data.
+
+**Truth along the ascent.**
+- Temperature: ISA + ΔT.
+- Pressure: ISA.
+- Humidity: RH = max(2 %, RH₀ e^{−z/4 km}) below 11 km, 2 % above.
+- Westerly wind rising linearly from u₀ to u_jet at 11 km, decaying above.
+- The track z(t) at 1 s comes from the balloon model.
+
+**Sensors.** Typical behaviour after the WMO CIMO Guide (WMO-No. 8, Vol. I, Ch. 12).
+- **Temperature:** first-order lag with τ_T = τ_T0 √(ρ₀/ρ); noise σ 0.1 K; daytime solar heating 0.1 K √(ρ₀/ρ), at most 1.5 K.
+- **Humidity:** first-order lag with τ_U = τ_U20 e^{−0.06(T − 20 °C)} (about a minute at −60 °C); noise σ 1 % RH; limited to 0–100 %.
+- **Pressure:** noise σ 0.3 hPa.
+- **Wind (GNSS):** a 2 s sonde lag and σ 0.3 m/s.
+
+**Lag correction.** x̂ = x_s + τ dx/dt, where the smoothed value x_s and the slope come from a least-squares line over ±k s, with k = clamp(τ, 5, 120). Smoothing first stops the correction amplifying noise. With the defaults at night, the temperature RMS error falls from 0.10 K to 0.04 K and the humidity error from 1.0 % to 0.3 %. Solar heating is a bias the correction cannot remove.
+
+**Standard levels.** Values are interpolated linearly in ln p at 1000, 925, 850, 700, 500, 400, 300, 250, 200, 150, 100, 70, 50, 30, 20 and 10 hPa:
+- height;
+- temperature;
+- dew point, from the Magnus formula (a = 17.625, b = 243.04 °C);
+- RH;
+- wind direction and speed.
+
+**Tropopause (WMO 1957).** The lowest level above 500 hPa where the lapse rate is 2 K/km or less, and the average lapse rate to every level within the next 2 km does not exceed 2 K/km.
+
+**Export and import.** A plain-text profile in the spirit of WMO standard-level reports. It is *not* a coded TEMP or BUFR message. It contains:
+- the header line `# AEROLAB-SOUNDING 1`;
+- a "SIMULATED DATA" line;
+- station, position, launch time, generator and tropopause;
+- `[STANDARD LEVELS]` (pressure, height, temperature, dew point, RH, wind direction, wind speed in knots);
+- `[PROFILE]` (1 s samples).
+
+`parseProfile` reads it back, and the round trip is tested.
+
+**Limitations.** The truth profile is idealised. The sensor models are generic, not those of a particular radiosonde type. There is no radiation correction model and no icing or wet-bulb effects.
+
+**Tests.** `tests/engineering/radiosonde.test.mjs`.
+
+## 30. (reserved for Build 14: assurance planning)
+
+## 31. (reserved for Build 14: FMECA and reliability)
+
+## 32. Further work (beyond the fifteen builds)
 
 Six-degree-of-freedom attitude in the twin; software-in-the-loop with open-source autopilot software (simulation only); terrain and obstacle data; unscented and particle filters; convolutional networks on raw pixels.

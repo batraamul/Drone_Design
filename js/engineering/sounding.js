@@ -19,6 +19,7 @@
  */
 import { isPlainObject } from '../utils/immutable.js';
 import { G0, isa } from './atmosphere.js';
+import { defaultRadiosonde, sanitizeRadiosonde, validateRadiosonde } from './radiosonde.js';
 
 export const GASES = Object.freeze({
   helium: { label: 'Helium', molarMass: 0.0040026 },
@@ -65,6 +66,7 @@ export function defaultSounding() {
     useDesignWing: true,
     params: { launchElevation: 216, balloonMass: 2.0, burstDiameter: 10.5, balloonCd: 0.3, freeLift: 1.2, trainMass: 0.25, payloadMass: 1.5, releaseAltitude: 33000, wingArea: 0.48, wingSpan: 2.0, cd0: 0.035, oswald: 0.8, clMax: 1.1, maxLoadFactor: 3, sampleInterval: 1, hybridAltitude: 2000, poweredLD: 10, poweredEfficiency: 0.5 },
     site: { latitude: 28.58, longitude: 77.21 },
+    radiosonde: defaultRadiosonde(),
   };
 }
 
@@ -410,6 +412,7 @@ export function validateSounding(data) {
     const v = data.params[key];
     if (typeof v !== 'number' || !Number.isFinite(v) || v < f.min || v > f.max) errors.push({ path: `params.${key}`, message: `${f.label}: must be between ${f.min} and ${f.max}` });
   }
+  for (const message of validateRadiosonde(data.radiosonde)) errors.push({ path: 'radiosonde', message });
   return errors;
 }
 
@@ -427,5 +430,6 @@ export function sanitizeSounding(input) {
     if (typeof v === 'number' && Number.isFinite(v) && v >= f.min && v <= f.max) out.params[key] = v;
     else warnings.push(`Sounding: ${f.label} was invalid and reset.`);
   }
+  out.radiosonde = sanitizeRadiosonde(input.radiosonde);
   return { sounding: out, warnings };
 }

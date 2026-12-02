@@ -47,6 +47,7 @@ import { analyseRl } from './engineering/rl.js';
 import { analyseHealth } from './engineering/health.js';
 import { analyseEdge } from './engineering/edge.js';
 import { analyseTwin } from './engineering/twin.js';
+import { analyseRadiosonde } from './engineering/radiosonde.js';
 import { REQUIREMENT_KEYS } from './engineering/requirements.js';
 import { getModule } from './modules/module-registry.js';
 import * as dashboardView from './modules/dashboard.js';
@@ -484,6 +485,11 @@ async function boot() {
     compute: (sounding, propulsion, geometry, aero) => (sounding?.enabled ? analyseSounding(soundingInputs(sounding, propulsion, geometry, aero)) : null),
     meta: { title: 'Balloon glide-sonde mission', model: 'Balloon ascent, release and pull-out, glide, hybrid stage (docs/engineering-models.md §8)' },
   });
+  store.define('radiosonde', {
+    deps: [['modules', 'sounding'], { node: 'sounding' }],
+    compute: (sounding, result) => (sounding?.enabled && result ? analyseRadiosonde({ params: result.params ?? sounding.params, payloadMass: result.mass, gas: sounding.gas, radiosonde: sounding.radiosonde }) : null),
+    meta: { title: 'Radiosonde (simulated)', model: 'Sensor lag, noise and solar error; WMO standard levels and tropopause (docs/engineering-models.md §29)' },
+  });
   store.define('structures', {
     deps: [['modules', 'structures'], { node: 'geometry' }, ['modules', 'configuration'], { node: 'propulsion' }, { node: 'aerodynamics' }, { node: 'sounding' }],
     compute: (structures, geometry, configuration, propulsion, aerodynamics, sounding) => analyseStructures({ structures, geometry, configuration, propulsion, aerodynamics, soundingLoadFactor: sounding?.glide?.stats?.maxN ?? null }),
@@ -605,6 +611,7 @@ async function boot() {
     health: () => (store.hasDocument ? store.derive('health') : null),
     edge: () => (store.hasDocument ? store.derive('edge') : null),
     twin: () => (store.hasDocument ? store.derive('twin') : null),
+    radiosonde: () => (store.hasDocument ? store.derive('radiosonde') : null),
   };
 
   ctx.actions = createActions(ctx);

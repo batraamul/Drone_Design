@@ -7,9 +7,9 @@
  */
 export const APP_NAME = 'AEROLAB X';
 export const APP_TAGLINE = 'Drone Design, Intelligence & Simulation Studio';
-export const APP_VERSION = '0.13.0';
-export const BUILD_NUMBER = 12;
-export const BUILD_NAME = 'Release hardening';
+export const APP_VERSION = '0.14.0';
+export const BUILD_NUMBER = 13;
+export const BUILD_NAME = 'Stratospheric sounding';
 export const TOTAL_BUILDS = 12;
 
 /** Canonical hosted location (GitHub Pages project site). */

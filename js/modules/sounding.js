@@ -10,6 +10,101 @@ import { badge, button, card, checkCard, derivedList, emptyState, field, formatQ
 import { BALLOON_CATALOGUE, GASES, SOUNDING_FIELDS, parseTawhiri, tawhiriQuery, trackToKml } from '../engineering/sounding.js';
 import { lineChart } from '../visualisation/plots.js';
 import { flowBar } from '../ui/design-flow.js';
+import { RADIOSONDE_FIELDS, BALLOON_REFERENCE, validateBalloonModel, profileText, parseProfile } from '../engineering/radiosonde.js';
+import { downloadText } from '../utils/file.js';
+import { APP_VERSION } from '../version.js';
+
+const RS_PATH = ['modules', 'sounding', 'radiosonde'];
+let importedSounding = null;
+let refreshSounding = null;
+
+function radiosondeSettings(ctx) {
+  const { store } = ctx;
+  const rs = () => store.doc.modules.sounding.radiosonde;
+  const rows = Object.entries(RADIOSONDE_FIELDS).map(([key, f]) => {
+    const id = nextId('rs');
+    const control = quantityInput({ id, label: f.label, siUnit: f.unit, units: f.displayUnits, unit: ctx.prefs.displayUnit(`rs.${key}`, f.displayUnits[0]), valueSI: rs()[key], validate: (si) => (si === null ? 'A value is required' : si < f.min || si > f.max ? `Must be between ${f.min} and ${f.max}` : null), onCommit: (si) => store.set([...RS_PATH, key], si, { label: `Set ${f.label.toLowerCase()}` }), onUnitChange: (u) => ctx.prefs.setDisplayUnit(`rs.${key}`, u) });
+    return { key, control, element: h('div', { class: 'requirement', dataset: { field: key } }, field({ id, label: `${f.label} (${f.symbol})`, control: control.element }), h('span', { class: 'requirement__badge' }, provenanceBadge('simulation'))) };
+  });
+  const box = (key, label) => {
+    const id = nextId('rs');
+    const el = h('input', { id, type: 'checkbox', checked: rs()[key] });
+    el.addEventListener('change', () => store.set([...RS_PATH, key], el.checked, { label, coalesce: false }));
+    return h('div', { class: 'requirement' }, h('label', { class: 'check-field', for: id }, el, ` ${label}`));
+  };
+  return {
+    element: card({ title: '5. Radiosonde sensors (simulated)', icon: 'balloon', class: 'span-2', description: 'The atmosphere the sonde flies through, and the sensors that measure it during the ascent.', body: h('div', { class: 'requirement-list' }, ...rows.map((r) => r.element), box('daytime', 'Daytime flight (solar heating of the temperature sensor)'), box('correctLag', 'Correct the sensor lag')) }),
+    sync: () => rows.forEach((r) => r.control.update(rs()[r.key], { force: true })),
+  };
+}
+
+function radiosondeCard(ctx, rs, imported) {
+  const step = Math.max(1, Math.floor(rs.rows.length / 400));
+  const rows = rs.rows.filter((_, i) => i % step === 0);
+  const km = (r) => r.z / 1000;
+  const tChart = lineChart({ points: rows.map((r) => [r.truth.T - 273.15, km(r)]), extra: [{ points: rows.map((r) => [r.T - 273.15, km(r)]), label: 'measured', dashed: true }, { points: rows.map((r) => [r.Tc - 273.15, km(r)]), label: 'corrected' }, ...(imported ? [{ points: imported.profile.filter((_, i) => i % step === 0).map((r) => [r.T - 273.15, r.z / 1000]), label: 'imported', dashed: true }] : [])], label: 'true', width: 380, height: 300, title: 'Temperature profile', description: 'True, measured and lag-corrected temperature against height.', xLabel: 'Temperature (°C)', yLabel: 'Height (km)' });
+  const uChart = lineChart({ points: rows.map((r) => [r.truth.rh * 100, km(r)]), extra: [{ points: rows.map((r) => [r.rh * 100, km(r)]), label: 'measured', dashed: true }, { points: rows.map((r) => [r.rhc * 100, km(r)]), label: 'corrected' }], label: 'true', width: 380, height: 300, title: 'Humidity profile', description: 'The humidity sensor slows down sharply in the cold upper troposphere.', xLabel: 'Relative humidity (%)', yLabel: 'Height (km)', tone: 'secondary' });
+  const errChart = lineChart({ points: rows.map((r) => [r.T - r.truth.T, km(r)]), extra: [{ points: rows.map((r) => [r.Tc - r.truth.T, km(r)]), label: 'corrected' }], label: 'raw', width: 380, height: 300, title: 'Temperature error', description: 'Lag shows in fast-changing layers; solar heating grows with height in daytime.', xLabel: 'Error (K)', yLabel: 'Height (km)' });
+  const fileId = nextId('rs');
+  const input = h('input', { id: fileId, type: 'file', accept: '.txt,.sounding,text/plain', class: 'visually-hidden' });
+  input.addEventListener('change', async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const parsed = parseProfile(await file.text());
+      importedSounding = parsed;
+      ctx.notify({ level: 'success', title: 'Profile imported', message: `${parsed.profile.length} levels${parsed.simulated ? ' (marked as simulated)' : ''}, shown as "imported" on the temperature chart.` });
+      refreshSounding?.();
+    } catch (e) {
+      ctx.notify({ level: 'error', title: 'Import failed', message: e.message });
+    }
+  });
+  const name = ctx.store.doc.name.replace(/[^\w-]+/g, '_');
+  const site = ctx.store.doc.modules.sounding;
+  return card({
+    title: 'Radiosonde profile (simulated)',
+    icon: 'balloon',
+    class: 'span-2',
+    description: `${rs.rows.length} one-second samples from launch to ${(rs.rows.at(-1).z / 1000).toFixed(1)} km. Every export is labelled as simulated.`,
+    body: h('div', { class: 'stack' },
+      h('div', { class: 'stat-grid' },
+        ...[['Temperature error, raw', rs.errors.T, 'K', 'K'], ['Temperature error, corrected', rs.errors.Tc, 'K', 'K'], ['Humidity error, raw', rs.errors.U, '1', '%'], ['Humidity error, corrected', rs.errors.Uc, '1', '%'], ['Tropopause (from the sonde)', rs.tropopause?.z ?? NaN, 'm', 'km'], ['Tropopause (true)', rs.tropopauseTrue?.z ?? NaN, 'm', 'km']].map(([l, v, u, d]) => h('div', { class: 'stat' }, h('span', { class: 'stat__label' }, l), h('span', { class: 'stat__value mono' }, Number.isFinite(v) ? formatQuantity(v, u, d, { digits: 3 }) : '—'))),
+      ),
+      h('div', { class: 'chart-row' }, tChart, uChart, errChart),
+      h('div', { class: 'table-scroll' }, h('table', { class: 'table table--compact' }, h('caption', null, 'Standard pressure levels (WMO-style, simulated)'),
+        h('thead', null, h('tr', null, ...['Pressure (hPa)', 'Height (m)', 'Temperature (°C)', 'Dew point (°C)', 'RH (%)', 'Wind (°/kn)'].map((t) => h('th', { scope: 'col' }, t)))),
+        h('tbody', null, rs.levels.map((l) => h('tr', null, h('td', { class: 'mono num' }, String(l.pressure)), h('td', { class: 'mono num' }, l.height.toFixed(0)), h('td', { class: 'mono num' }, l.temperature.toFixed(1)), h('td', { class: 'mono num' }, l.dewPoint.toFixed(1)), h('td', { class: 'mono num' }, (l.rh * 100).toFixed(0)), h('td', { class: 'mono num' }, `${l.windDirection.toFixed(0)}/${(l.windSpeed / 0.514444).toFixed(0)}`)))),
+      )),
+      h('div', { class: 'toolbar' },
+        button({ label: 'Download profile (WMO-style text)', icon: 'download', variant: 'primary', size: 'sm', onClick: () => downloadText(`${name}_sounding.txt`, profileText(rs, { station: `${ctx.store.doc.name} (SIMULATED)`, latitude: site.site.latitude, longitude: site.site.longitude, elevation: site.params.launchElevation, appVersion: APP_VERSION }), 'text/plain') }),
+        h('label', { class: 'btn btn--sm', for: fileId }, icon('upload', { size: 16 }), h('span', null, 'Import a profile')), input,
+        imported ? button({ label: 'Clear the imported profile', size: 'sm', variant: 'ghost', onClick: () => { importedSounding = null; refreshSounding?.(); } }) : null,
+      ),
+      imported ? h('p', { class: 'muted' }, `Imported: ${imported.header.station ?? 'unnamed'} — ${imported.profile.length} levels, ${imported.levels.length} standard levels${imported.simulated ? ', marked SIMULATED' : ''}.`) : null,
+      h('ul', { class: 'scope-list' }, ...rs.notes.map((n) => h('li', null, n))),
+      derivedList(rs.derived, ctx.prefs),
+    ),
+  });
+}
+
+let validationCache = null;
+function validationCard() {
+  validationCache ??= validateBalloonModel();
+  const ok = validationCache.filter((v) => v.pass).length;
+  return card({
+    title: 'Balloon model against published data',
+    icon: 'checkCircle',
+    class: 'span-2',
+    description: `Predicted burst altitude at the middle of each balloon's payload range and its published ascent rate (C_D = ${BALLOON_REFERENCE.dragCoefficient}), against the manufacturer's published burst-altitude range. Tolerance: within ${BALLOON_REFERENCE.tolerance / 1000} km of the range. ${ok} of ${validationCache.length} pass.`,
+    body: h('div', { class: 'stack' },
+      h('div', { class: 'table-scroll' }, h('table', { class: 'table table--compact' },
+        h('thead', null, h('tr', null, ...['Balloon', 'Payload (kg)', 'Burst diameter (m)', 'Published burst (km)', 'Model (km)', 'Outside range', 'Result'].map((t) => h('th', { scope: 'col' }, t)))),
+        h('tbody', null, validationCache.map((v) => h('tr', null, h('th', { scope: 'row' }, `${v.mass} g`), h('td', { class: 'mono num' }, v.payload.toFixed(2)), h('td', { class: 'mono num' }, (v.burstDiameterFt * 0.3048).toFixed(2)), h('td', { class: 'mono num' }, `${(v.publishedRange[0] / 1000).toFixed(1)}–${(v.publishedRange[1] / 1000).toFixed(1)}`), h('td', { class: 'mono num' }, (v.predicted / 1000).toFixed(1)), h('td', { class: 'mono num' }, v.outside ? `${(v.outside / 1000).toFixed(2)} km` : 'inside'), h('td', null, badge(v.pass ? 'Pass' : 'Fail', v.pass ? 'success' : 'danger'))))),
+      )),
+      h('p', { class: 'muted' }, `Source: ${BALLOON_REFERENCE.source}. Published ranges cover the payload range and flight-to-flight scatter; real bursts also depend on temperature, fill and balloon age.`),
+    ),
+  });
+}
 
 /** Inputs for analyseSounding() from the project's own design (mass, wing, battery). */
 export function soundingInputs(sounding, propulsion, geometry, aeroModel = null) {
@@ -178,7 +273,8 @@ export async function mount(container, ctx) {
   let rows = [];
   let results = null;
   let key = null;
-  const header = () => pageHeader({ title: 'Stratospheric Sounding Lab: Balloon & Glide-Sonde', icon: 'balloon', subtitle: 'Carry the aircraft to the stratosphere on a balloon, release it, recover from the stall, glide down sampling the atmosphere, then fly home under power.', badges: [badge('Build 13 · early', 'neutral')] });
+  let rsSettings = null;
+  const header = () => pageHeader({ title: 'Stratospheric Sounding Lab: Balloon & Glide-Sonde', icon: 'balloon', subtitle: 'Carry the aircraft to the stratosphere on a balloon, release it, recover from the stall, glide down sampling the atmosphere, then fly home under power.', badges: [badge('Build 13', 'neutral'), badge('Simulation only', 'info')] });
   const structure = () => {
     const s = store.doc?.modules?.sounding;
     return s ? [s.enabled, s.useDesignMass, s.useDesignWing, s.balloon.catalogueId, s.gas, store.doc.modules.configuration?.layout].join('|') : 'none';
@@ -197,6 +293,8 @@ export async function mount(container, ctx) {
         body: h('div', { class: 'stack' }, r.checks.length ? h('div', { class: 'check-list' }, r.checks.map((c) => checkCard(c, ctx.prefs))) : h('p', { class: 'inspector__ok' }, icon('checkCircle', { size: 16 }), 'No mission problems found.'), r.notes.length ? h('ul', { class: 'scope-list' }, r.notes.map((n) => h('li', null, n))) : null, derivedList(r.derived, ctx.prefs)),
       }),
       predictionCard(ctx, r),
+      ...(ctx.engineering.radiosonde?.() ? [radiosondeCard(ctx, ctx.engineering.radiosonde(), importedSounding)] : []),
+      validationCard(),
     );
   };
 
@@ -240,6 +338,7 @@ export async function mount(container, ctx) {
     const balloonRows = ['launchElevation', 'releaseAltitude', 'balloonMass', 'burstDiameter', 'freeLift', 'trainMass', 'balloonCd'].map((k) => paramRow(ctx, k, k === 'balloonMass' || k === 'burstDiameter' ? s.balloon.provenance : k === 'balloonCd' ? 'conceptual-estimate' : 'user-input'));
     const geo = ctx.engineering.geometry();
     const aircraftRows = [...(s.useDesignMass ? [] : ['payloadMass']), ...(s.useDesignWing && geo?.wing ? [] : ['wingArea', 'wingSpan']), ...(s.useDesignWing && geo?.wing ? [] : ['cd0', 'oswald', 'clMax']), 'maxLoadFactor'].map((k) => paramRow(ctx, k, ['cd0', 'oswald', 'clMax'].includes(k) ? 'conceptual-estimate' : 'user-input'));
+    rsSettings = radiosondeSettings(ctx);
     const sondeRows = ['sampleInterval', 'hybridAltitude', 'poweredLD', 'poweredEfficiency'].map((k) => paramRow(ctx, k, k === 'poweredLD' || k === 'poweredEfficiency' ? 'conceptual-estimate' : 'user-input'));
     rows = [...balloonRows, ...aircraftRows, ...sondeRows];
     results = h('div', { class: 'page-grid span-2 results-grid' });
@@ -264,6 +363,7 @@ export async function mount(container, ctx) {
           ),
         }),
         card({ title: '4. Sonde sampling and hybrid powered stage', icon: 'lightning', body: h('div', { class: 'requirement-list' }, sondeRows.map((r) => r.element)) }),
+        rsSettings.element,
         results,
       ),
     );
@@ -271,11 +371,12 @@ export async function mount(container, ctx) {
   };
 
   const refresh = debounce(renderResults, 150);
+  refreshSounding = () => renderResults();
   build();
   const offs = [
     store.on('change', ({ undo, redo }) => {
       if (structure() !== key) return build();
-      if (undo || redo) for (const r of rows) r.control.update(store.doc.modules.sounding.params[r.key], { force: true });
+      if (undo || redo) { for (const r of rows) r.control.update(store.doc.modules.sounding.params[r.key], { force: true }); rsSettings?.sync(); }
       refresh();
     }),
     store.on('load', () => build()),

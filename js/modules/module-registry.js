@@ -291,9 +291,9 @@ export const MODULES = Object.freeze([
     title: 'Stratospheric Sounding Lab',
     icon: 'balloon',
     group: 'operations',
-    status: 'partial',
+    status: 'available',
     builds: [13],
-    summary: 'Balloon ascent to 33 km, release, stall and pull-out, glide with sonde sampling and a hybrid powered stage; wind-aware ascent prediction.',
+    summary: 'Balloon ascent to 33 km (validated against published burst data), release, pull-out, glide and hybrid return; simulated radiosonde with WMO-style profile export.',
     scope: [
       'Balloon ascent model: lift gas, free lift, burst altitude and ascent rate through the ISA and user-supplied soundings.',
       'Release-to-glide transition and low-Reynolds-number glide-back recovery of a sonde glider (simulation only).',
