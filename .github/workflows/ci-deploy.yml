@@ -46,6 +46,9 @@ jobs:
       - name: Unit, engineering and integration tests
         run: npm run test:unit
 
+      - name: Validation benchmarks (published references)
+        run: npm run benchmarks
+
       - name: Build site
         run: npm run build
 

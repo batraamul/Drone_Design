@@ -18,7 +18,7 @@ Fifteen controlled builds: the twelve of the master prompt (§26) plus three ext
 | 12 | Release | Regression, performance, storage, UI, accessibility, browser and deployment testing; documentation; release | Clean deployment, stable application, verified update flow, documented limitations | **Complete — v0.13.0** |
 | 13 | Stratospheric sounding | Balloon ascent and burst model; release-to-glide transition; glide-back recovery simulation (low Reynolds number); radiosonde sensor models with error and lag; WMO-style profile export | Ascent rate and burst altitude agree with published balloon data within a stated tolerance; simulated profiles export and re-import; all simulated data labelled | **Complete — v0.14.0** (9/9 Totex balloons within 1 km of the published burst range) |
 | 14 | Defence applications and assurance | Environmental and EMC qualification test planning (MIL-STD-810H, MIL-STD-461H, RTCA DO-160G-style matrices); reliability prediction and FMECA; requirements traceability and configuration management; link-security and GNSS-denied navigation research checklists | Every requirement traces to design data and a verification method; FMECA and reliability results reproducible; every checklist cites its source standard and revision | **Complete — v0.15.0** |
-| 15 | Open publication | Validation benchmark suite against published data; usability-study kit; reproducible results package; Apache-2.0 release with CITATION.cff and archived DOI (Zenodo); manuscript for an IEEE Transactions venue | Benchmarks reproduce from a clean clone with one command; archived release with DOI; manuscript figures generated from the released code | Planned |
+| 15 | Open publication | Validation benchmark suite against published data; usability-study kit; reproducible results package; Apache-2.0 release with CITATION.cff and archived DOI (Zenodo); manuscript for an IEEE Transactions venue | Benchmarks reproduce from a clean clone with one command; archived release with DOI; manuscript figures generated from the released code | **Complete — v1.0.0** (DOI and submission need the owner's accounts: `docs/publication.md`) |
 
 ## Build 2 (complete, v0.3.0)
 
@@ -137,12 +137,23 @@ Also in v0.5.0:
    - formal change requests (baselines and diffs cover the need for now);
    - the Defence Science Journal template and the patent-disclosure draft. Prior-art searches need the author; the manuscript work moves to Build 15.
 
-## Build 15 plan (next)
+## Build 15 (complete, v1.0.0)
 
-1. **Benchmarks:** `npm run benchmarks` from a clean clone. ← *next exact task*
-2. **Figures and manuscript:** a figure script and an IEEE-style manuscript draft in `paper/`.
-3. **Usability-study kit:** protocol, tasks and SUS questionnaire.
-4. **Release:** `.zenodo.json`, CITATION.cff 1.0.0, tagged v1.0.0 release.
+1. **Benchmarks:** `npm run benchmarks` runs 48 cases (atmosphere, balloon burst, lifting line, radio, meteorology, reproducibility, assurance logic) against independent references. All pass, and the suite runs in CI. Done.
+2. **Figures and manuscript:** `npm run figures` regenerates six figures from the models. `paper/main.tex` is an IEEE-style draft whose numbers come from generated macro files; `npm run paper` compiles it. Done.
+3. **Usability-study kit:** protocol, tasks, SUS, pre/post concept test, consent template, data template and a scoring script. No study has been run. Done.
+4. **Release:** `.zenodo.json`, CITATION.cff 1.0.0, GitHub release v1.0.0. Done.
+5. **Owner actions:** switch Zenodo on and re-release to mint the DOI; compile with IEEEtran and submit. See `docs/publication.md`.
+
+## After 1.0 (further work)
+
+Candidates, none scheduled:
+- the usability study;
+- wind in the glide phase;
+- formal change requests;
+- higher-fidelity aerodynamics (vortex lattice, twist, flaps) and structures (torsion, joints, composites);
+- unsteady micro-aerodynamics;
+- moving the app to its own host to separate it fully from E-Diary.
 
 ## Extension builds 13–15 (detail)
 

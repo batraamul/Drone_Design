@@ -2,6 +2,35 @@
 
 All notable changes to AEROLAB X are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [1.0.0] — 2026-12-02 — Build 15: Open publication
+
+All fifteen planned builds are complete.
+
+### Added
+
+- **Validation benchmarks** (`npm run benchmarks`): 48 cases against independent references, all within tolerance:
+  - the 1976 U.S. Standard Atmosphere;
+  - Totex balloon burst data;
+  - the elliptic-wing limit of lifting-line theory;
+  - the Friis equation;
+  - the BPSK bit-error rate;
+  - Buck's vapour-pressure formula;
+  - the WMO tropopause on the ISA profile;
+  - reproducibility and assurance-logic checks.
+
+  Results are in `benchmarks/RESULTS.md`; the suite also runs in CI.
+- **Manuscript draft:** `paper/main.tex` (IEEE style). `npm run figures` regenerates six figures from the models, and every number in the text comes from generated files; `npm run paper` builds the PDF.
+- **Usability-study kit:** `docs/usability-study/`, with the protocol, tasks, SUS, concept test, consent and data templates, and `scripts/sus-score.mjs`.
+- **Release metadata:** `.zenodo.json` and CITATION.cff 1.0.0; `docs/publication.md` covers reproducing, archiving (DOI) and submitting.
+
+### Changed
+
+- Power, Components and Reports are marked available.
+
+### Fixed
+
+- Documentation: the balloon validation counts are corrected (4 inside the published range, 5 within 0.9 km of it).
+
 ## [0.15.0] — 2026-12-02 — Build 14: Defence applications and assurance (non-weapon)
 
 ### Added

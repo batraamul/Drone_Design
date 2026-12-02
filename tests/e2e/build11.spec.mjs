@@ -45,7 +45,7 @@ test('Reports: HTML report with stamp, sensitivity tornado, comparison with an e
   await expect(page.locator('.view h1')).toContainText('Engineering Reports');
   const [dl] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Download report (HTML, printable)' }).click()]);
   const html = await (await import('node:fs/promises')).readFile(await dl.path(), 'utf8');
-  expect(html).toContain('AEROLAB X 0.');
+  expect(html).toMatch(/AEROLAB X \d+\.\d+\.\d+/);
   expect(html).toContain('Limitations and data provenance');
   expect(html).toContain('Calculations');
   expect(html).not.toMatch(/<script/i);

@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 344" width="640" height="344" font-family="Helvetica, Arial, sans-serif" font-size="13"><rect width="640" height="344" fill="#fff"/><title>Endurance sensitivity</title>
+<line x1="470" x2="470" y1="20" y2="294" stroke="#333"/><text x="470" y="334" text-anchor="middle">Change in endurance (min) from 17.4 min, inputs ±10 %</text>
+<line x1="332.2448979591836" x2="332.2448979591836" y1="294" y2="300" stroke="#333"/><text x="332.2448979591836" y="314" text-anchor="middle">−1.5</text>
+<line x1="470" x2="470" y1="294" y2="300" stroke="#333"/><text x="470" y="314" text-anchor="middle">0</text>
+<line x1="607.7551020408164" x2="607.7551020408164" y1="294" y2="300" stroke="#333"/><text x="607.7551020408164" y="314" text-anchor="middle">+1.5</text>
+<text x="310" y="48" text-anchor="end" font-size="12">Propeller diameter</text><rect x="320" y="34" width="150" height="20" fill="#d1495b"/><rect x="470" y="34" width="143.8775510204082" height="20" fill="#1f6fb2"/>
+<text x="310" y="92" text-anchor="end" font-size="12">Battery size (capacity and mass)</text><rect x="368.9795918367345" y="78" width="101.02040816326546" height="20" fill="#d1495b"/><rect x="470" y="78" width="91.83673469387757" height="20" fill="#1f6fb2"/>
+<text x="310" y="136" text-anchor="end" font-size="12">Payload mass</text><rect x="470" y="122" width="0" height="20" fill="#d1495b"/><rect x="448.5714285714285" y="122" width="21.42857142857152" height="20" fill="#1f6fb2"/>
+<text x="310" y="180" text-anchor="end" font-size="12">Motor speed constant (K_v)</text><rect x="466.9387755102039" y="166" width="3.0612244897960714" height="20" fill="#d1495b"/><rect x="470" y="166" width="0" height="20" fill="#1f6fb2"/>
+<text x="310" y="224" text-anchor="end" font-size="12">Operating altitude (± 500 m at sea leve…</text><rect x="470" y="210" width="3.061224489795745" height="20" fill="#d1495b"/><rect x="470" y="210" width="0" height="20" fill="#1f6fb2"/>
+<text x="310" y="268" text-anchor="end" font-size="12">Cruise and survey speed</text><rect x="470" y="254" width="0" height="20" fill="#d1495b"/><rect x="470" y="254" width="0" height="20" fill="#1f6fb2"/>
+<rect x="440" y="8" width="12" height="12" fill="#d1495b"/><text x="458" y="18">input −10 %</text><rect x="540" y="8" width="12" height="12" fill="#1f6fb2"/><text x="558" y="18">input +10 %</text>
+</svg>

@@ -1,0 +1,2 @@
+# One row per participant. No names. Scores: task 0/1/2, times in seconds, concept tests 0-10, SUS raw responses 1-5.
+participant,group,uav_experience,app_version,t1_score,t1_time,t2_score,t2_time,t3_score,t3_time,t4_score,t4_time,t5_score,t5_time,pre_test,post_test,sus1,sus2,sus3,sus4,sus5,sus6,sus7,sus8,sus9,sus10

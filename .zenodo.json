@@ -1,0 +1,17 @@
+{
+  "title": "AEROLAB X — Drone Design, Intelligence & Simulation Studio",
+  "upload_type": "software",
+  "description": "<p>Open-source, browser-based engineering workstation for the conceptual design, analysis, simulation and assurance planning of civilian UAVs and micro aerial vehicles. Documented, tested models with explicit data provenance; a reproducible validation benchmark suite (npm run benchmarks); local-first and offline-capable. Civilian and non-weapon uses only; it never certifies a design as flight-ready.</p>",
+  "creators": [
+    { "name": "Batra, Amul", "affiliation": "India Meteorological Department, Ministry of Earth Sciences" }
+  ],
+  "license": "Apache-2.0",
+  "access_right": "open",
+  "keywords": ["UAV design", "unmanned aerial vehicles", "engineering education", "conceptual design", "digital twin", "radiosonde", "reliability", "validation"],
+  "related_identifiers": [
+    { "identifier": "https://github.com/batraamul/Drone_Design", "relation": "isSupplementTo", "scheme": "url" },
+    { "identifier": "https://batraamul.github.io/Drone_Design/", "relation": "isDocumentedBy", "scheme": "url" }
+  ],
+  "version": "1.0.0",
+  "language": "eng"
+}

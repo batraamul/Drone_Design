@@ -930,7 +930,7 @@ A JSON export carries the same data for other tools.
 - For each balloon, the free lift giving the published ascent rate at sea level is found by bisection, at the middle of the payload range, with C_D = 0.25, no flight train, and helium.
 - The model (§8) then predicts the burst altitude.
 - **Tolerance:** the prediction must lie within 1 km of the published range.
-- **Result:** 9 of 9 pass; 5 lie inside the range and 4 lie 0.7–0.9 km outside it. The 350 g and 600 g predictions are slightly high; the 1500–3000 g predictions are slightly low.
+- **Result:** 9 of 9 pass; 4 lie inside the range and 5 lie 0.7–0.9 km outside it. The 350 g and 600 g predictions are slightly high; the 1500–3000 g predictions are slightly low.
 - The application's default balloon C_D stays 0.3 (a conservative, lower burst); 0.25 reproduces the published data.
 
 **Truth along the ascent.**

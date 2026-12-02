@@ -167,7 +167,7 @@ export const MODULES = Object.freeze([
     title: 'Power & Energy',
     icon: 'battery',
     group: 'labs',
-    status: 'partial',
+    status: 'available',
     builds: [4, 13],
     summary: 'Battery model with voltage sag, mass budget, endurance and range; balloon-mission energy budget.',
     scope: [
@@ -342,9 +342,9 @@ export const MODULES = Object.freeze([
     title: 'Component Library',
     icon: 'component',
     group: 'assurance',
-    status: 'partial',
+    status: 'available',
     builds: [3, 4],
-    summary: 'Searchable library of batteries, power, avionics, link, sensor and payload parts; motors and propellers follow in Build 4.',
+    summary: 'Searchable library of example batteries, power, avionics, link, sensor and payload parts, motors and propellers, all labelled as examples.',
     scope: [
       'Records with manufacturer, model, specifications, dimensions, mass, electrical ratings, interfaces, datasheet URL and source.',
       'Custom user components; illustrative entries clearly marked; manufacturer specifications never invented.',
@@ -357,7 +357,7 @@ export const MODULES = Object.freeze([
     title: 'Engineering Reports',
     icon: 'report',
     group: 'assurance',
-    status: 'partial',
+    status: 'available',
     builds: [11, 15],
     summary: 'PDR/CDR drafts, budgets, assessments, FMEA, bill of materials, test plans and publication-ready validation reports.',
     scope: [

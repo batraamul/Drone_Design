@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420" font-family="Helvetica, Arial, sans-serif" font-size="13">
+<rect width="640" height="420" fill="#fff"/>
+<title>Loss of aircraft per flight</title>
+<line x1="70" x2="70" y1="24" y2="364" stroke="#e5e5e5"/><text x="70" y="382" text-anchor="middle">0</text>
+<line x1="161.66666666666666" x2="161.66666666666666" y1="24" y2="364" stroke="#e5e5e5"/><text x="161.66666666666666" y="382" text-anchor="middle">0.5</text>
+<line x1="253.33333333333331" x2="253.33333333333331" y1="24" y2="364" stroke="#e5e5e5"/><text x="253.33333333333331" y="382" text-anchor="middle">1</text>
+<line x1="345" x2="345" y1="24" y2="364" stroke="#e5e5e5"/><text x="345" y="382" text-anchor="middle">1.5</text>
+<line x1="436.66666666666663" x2="436.66666666666663" y1="24" y2="364" stroke="#e5e5e5"/><text x="436.66666666666663" y="382" text-anchor="middle">2</text>
+<line x1="528.3333333333334" x2="528.3333333333334" y1="24" y2="364" stroke="#e5e5e5"/><text x="528.3333333333334" y="382" text-anchor="middle">2.5</text>
+<line x1="620" x2="620" y1="24" y2="364" stroke="#e5e5e5"/><text x="620" y="382" text-anchor="middle">3</text>
+<line x1="70" x2="620" y1="364" y2="364" stroke="#e5e5e5"/><text x="62" y="368" text-anchor="end">1e-5</text>
+<line x1="70" x2="620" y1="250.66666666666669" y2="250.66666666666669" stroke="#e5e5e5"/><text x="62" y="254.66666666666669" text-anchor="end">1e-4</text>
+<line x1="70" x2="620" y1="137.33333333333334" y2="137.33333333333334" stroke="#e5e5e5"/><text x="62" y="141.33333333333334" text-anchor="end">1e-3</text>
+<line x1="70" x2="620" y1="24" y2="24" stroke="#e5e5e5"/><text x="62" y="28" text-anchor="end">1e-2</text>
+<rect x="70" y="24" width="550" height="340" fill="none" stroke="#333"/>
+<text x="345" y="406" text-anchor="middle">Flight time (h)</text>
+<text transform="translate(18 194) rotate(-90)" text-anchor="middle">Probability of loss per flight</text>
+<polyline fill="none" stroke="#1f6fb2" stroke-width="2"  points="92.9,232.9 115.8,198.8 138.8,178.8 161.7,164.7 184.6,153.7 207.5,144.7 230.4,137.1 253.3,130.6 276.3,124.8 299.2,119.6 322.1,114.9 345.0,110.6 367.9,106.7 390.8,103.0 413.8,99.7 436.7,96.5 459.6,93.5 482.5,90.7 505.4,88.0 528.3,85.5 551.3,83.1 574.2,80.8 597.1,78.6 620.0,76.6"/>
+<polyline fill="none" stroke="#2e933c" stroke-width="2"  points="92.9,251.4 115.8,217.3 138.8,197.3 161.7,183.2 184.6,172.2 207.5,163.2 230.4,155.6 253.3,149.1 276.3,143.3 299.2,138.1 322.1,133.4 345.0,129.1 367.9,125.2 390.8,121.5 413.8,118.2 436.7,115.0 459.6,112.0 482.5,109.2 505.4,106.5 528.3,104.0 551.3,101.6 574.2,99.3 597.1,97.1 620.0,95.0"/>
+<polyline fill="none" stroke="#555" stroke-width="2" stroke-dasharray="6 4" points="70.0,137.3 620.0,137.3"/>
+<line x1="82" x2="106" y1="290" y2="290" stroke="#1f6fb2" stroke-width="2" />
+<text x="114" y="294">Four rotors (no motor redundancy)</text>
+<line x1="82" x2="106" y1="310" y2="310" stroke="#2e933c" stroke-width="2" />
+<text x="114" y="314">Six rotors (5-out-of-6 motors)</text>
+<line x1="82" x2="106" y1="330" y2="330" stroke="#555" stroke-width="2" stroke-dasharray="6 4"/>
+<text x="114" y="334">Target 1 in 1000 flights</text>
+</svg>

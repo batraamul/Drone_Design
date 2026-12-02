@@ -1,0 +1,156 @@
+% AEROLAB X manuscript draft (IEEE journal style).
+% Build:  npm run benchmarks && npm run figures && npm run paper
+% Every number marked \Macro comes from paper/generated/*.tex, written by the code.
+% With IEEEtran.cls installed (TeX Live "texlive-publishers", Overleaf) the IEEE journal class is
+% used; otherwise a two-column article fallback is used so the draft still compiles.
+\newif\ifieee
+\IfFileExists{IEEEtran.cls}{\ieeetrue}{\ieeefalse}
+\ifieee
+  \documentclass[journal]{IEEEtran}
+\else
+  \documentclass[10pt,twocolumn]{article}
+  \usepackage[margin=0.75in]{geometry}
+  \newcommand{\IEEEPARstart}[2]{#1#2}
+\fi
+\ifieee
+  \newcommand{\keywordsenv}[1]{\begin{IEEEkeywords}#1\end{IEEEkeywords}}
+\else
+  \newcommand{\keywordsenv}[1]{\noindent\textit{Index Terms}---#1\par}
+\fi
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{url}
+\usepackage{textcomp}
+\usepackage{hyperref}
+\graphicspath{{figures/}}
+\input{generated/numbers.tex}
+\input{generated/figure-numbers.tex}
+
+\begin{document}
+
+\title{AEROLAB X: An Open, Browser-Based Laboratory for Civilian Drone Design, Simulation and Assurance with Validated Engineering Models}
+
+\author{Amul~Batra%
+\thanks{A. Batra is with the Upper Air Instrumentation Division, India Meteorological Department, Ministry of Earth Sciences, New Delhi, India.}%
+\thanks{Software: \url{https://github.com/batraamul/Drone_Design} (Apache-2.0), version \AppVersion. Archived release: DOI to be added after Zenodo deposit.}}
+
+\maketitle
+
+\begin{abstract}
+Teaching and early-stage design of small unmanned aircraft usually rely either on spreadsheets with hidden assumptions or on professional tools that are expensive, closed and hard to install. We present AEROLAB X, an open-source engineering workstation that runs entirely in a web browser, stores projects locally and works offline. A single project document drives a dependency graph of documented models covering configuration, propulsion and batteries, aerodynamics, structures, mass properties, flight dynamics, payload and mission planning, radio links, a digital twin with an extended Kalman filter, a stratospheric balloon glide-sonde mission with a simulated radiosonde, and safety and assurance planning. Every equation is listed in a formula registry that links it to its code, its unit test and its documentation, and every derived value carries its provenance. A validation suite of \BenchCases{} cases compares the models with independent references: the 1976 U.S. Standard Atmosphere, published latex-balloon burst data, lifting-line theory, the Friis equation, textbook bit-error rates and an independent saturation-vapour-pressure formula; \BenchPassed{} of \BenchCases{} cases are within their stated tolerances. The assurance module plans environmental and electromagnetic qualification (MIL-STD-810H, MIL-STD-461H, RTCA DO-160G), predicts reliability with redundancy credit and traces requirements to design values, while excluding weapon-related content by design. We describe the architecture, the models, the validation and a usability-study protocol, and discuss the limitations of concept-level models.
+\end{abstract}
+
+\keywordsenv{Unmanned aerial vehicles, engineering education, conceptual design, digital twin, radiosonde, reliability, open-source software, validation.}
+
+\section{Introduction}
+\IEEEPARstart{S}{mall} unmanned aircraft are now designed by students, researchers and public agencies as well as by industry. Their conceptual design couples many disciplines: the battery and propulsion chain sets endurance, the wing sets stall speed and efficiency, the mass distribution sets stability, and the mission, radio link and environment decide whether the aircraft is fit for its task~\cite{gundlach2012,beard2012}. Students typically meet these disciplines in separate courses and tools, and practitioners often size aircraft with spreadsheets whose assumptions are difficult to audit.
+
+AEROLAB X addresses three gaps. First, \emph{transparency}: every derived value shows its equation, inputs, assumptions and provenance (user input, analytical, conceptual estimate, simulation, measured, datasheet or illustrative). Second, \emph{integration}: one project document feeds every model, so a change of propeller diameter immediately changes endurance, mission feasibility, reliability and the qualification plan. Third, \emph{access}: the application is a static web application, installable as a progressive web app, that needs no server, account or licence.
+
+The contributions of this paper are: (i) an architecture for a local-first engineering workstation with an auditable model chain; (ii) a set of concept-level models, including a balloon glide-sonde mission with a simulated radiosonde, validated against independent references in a reproducible benchmark suite; (iii) an assurance module that links failure modes, reliability, qualification planning and requirements traceability to the live design; and (iv) a protocol for evaluating the tool in teaching.
+
+\section{Related Work}
+Commercial conceptual-design and simulation tools are powerful but closed and costly; open flight-control stacks such as PX4 and ArduPilot provide software-in-the-loop simulation of a given aircraft but not its design. Textbooks provide the underlying methods~\cite{anderson2017,leishman2006,beard2012,gundlach2012}. AEROLAB X does not replace these: it combines textbook-level models with explicit provenance in a form suited to teaching and early trade studies, and states where each model stops being valid.
+
+\section{Architecture}
+Fig.~\ref{fig:arch} shows the structure. The project document is plain JSON with a versioned schema (currently 14) and additive migrations; it is stored in IndexedDB, can be backed up as a file and optionally synchronised. An immutable store with undo and redo feeds a derived-value graph: each node declares its dependencies and is recomputed only when they change. Engineering models are pure ES modules without browser dependencies, so the same code runs in the user interface, in Node unit tests and in the benchmark suite. A strict content-security policy forbids inline scripts and remote code.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig-architecture.png}
+\caption{Software architecture: one project document, a derived-value graph and pure engineering models shared by the pages, the unit tests and the benchmarks.}
+\label{fig:arch}
+\end{figure}
+
+The formula registry lists every built-in equation with the function that implements it, the unit test that checks it and the documentation section that derives it; a structural check fails the build if any link is broken. Users can add their own formulas with dimensional checking and pass/fail limits that join the design review.
+
+\section{Models}
+\subsection{Atmosphere, propulsion and aerodynamics}
+The International Standard Atmosphere is implemented to 86~km from the layer definitions of~\cite{ussa1976}. Propulsion uses momentum theory with figure of merit for hover, propeller coefficient tables for forward flight and a battery model with open-circuit voltage against state of charge and internal resistance~\cite{leishman2006}. Wing aerodynamics uses Prandtl's lifting-line theory solved by a Fourier series for tapered wings, with a DATCOM-style lift slope for swept wings, and a parabolic drag polar~\cite{anderson2017}. Fig.~\ref{fig:sens} shows a sensitivity study computed by the same chain: for the survey-quadcopter example (endurance \SensBase{}~min), propeller diameter and battery size dominate.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig-sensitivity.png}
+\caption{Endurance sensitivity of the survey-quadcopter example to $\pm10$~\% changes of each input (tornado chart produced by the application's sensitivity function).}
+\label{fig:sens}
+\end{figure}
+
+\subsection{Mission, link and digital twin}
+Survey missions are planned as lawn-mower patterns from the camera footprint and overlap; energy is integrated along the route with wind. The radio link uses a link budget with free-space or two-ray path loss and textbook modulation error rates~\cite{proakis2008}. The digital twin flies the planned route with a navigation extended Kalman filter fusing inertial, GNSS, barometric and heading data~\cite{simon2006}, injects faults (GNSS loss, link loss, motor failure, gusts) and applies the chosen fail-safes. The twin, like every learning or autonomy component, runs in simulation only and is never connected to flight hardware.
+
+\subsection{Balloon glide-sonde and radiosonde}
+For meteorological research the application models a balloon-launched glider: helium lift, a drag balance for the ascent rate, burst at the rated diameter, release, pull-out and glide back. A simulated radiosonde measures temperature with a first-order lag whose time constant grows as $\sqrt{\rho_0/\rho}$, humidity with a lag that grows in the cold~\cite{miloshevich2004}, and pressure and GNSS wind with noise. A least-squares lag correction reduces the night-time temperature error from \RsRawT{}~K to \RsCorrT{}~K RMS and the humidity error from \RsRawU{}~\% to \RsCorrU{}~\% RH (Fig.~\ref{fig:rs}). Standard levels, the WMO tropopause and a plain-text profile labelled as simulated are produced; the profile re-imports for comparison.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig-radiosonde.png}
+\caption{Simulated radiosonde temperature error during the ascent, before and after lag correction (night, seeded noise).}
+\label{fig:rs}
+\end{figure}
+
+\subsection{Safety and assurance}
+An FMEA is seeded from the parts list and the design checks. Reliability is predicted with constant failure rates scaled by a use-environment factor in the manner of MIL-HDBK-217F~\cite{milhdbk217f}; modal criticality follows MIL-STD-1629A~\cite{milstd1629a}. With six or more lift rotors, catastrophic motor modes count only through a $k$-out-of-$n$ gate, which lowers the loss probability of a half-hour flight from \LossQuadHalf{} (four rotors) to \LossHexHalf{} (six rotors) for the same illustrative failure rates (Fig.~\ref{fig:rel}). A qualification matrix of 38 tests from MIL-STD-810H~\cite{milstd810h}, MIL-STD-461H~\cite{milstd461h} and RTCA DO-160G~\cite{do160g} is derived from the operating environment and the design; weapon-related methods such as gunfire and ballistic shock are deliberately excluded. Requirements are traced to the design values that answer them, with a verification method, evidence and status, and saved versions can be marked as baselines and compared. Research checklists on link authentication and GNSS-denied navigation cite their sources~\cite{easa2026,rpnt2022}. The module is a planning aid: it neither qualifies nor certifies an aircraft.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig-reliability.png}
+\caption{Predicted probability of losing the aircraft per flight against flight time, with and without motor redundancy (illustrative failure rates).}
+\label{fig:rel}
+\end{figure}
+
+\section{Validation}
+The benchmark suite (\texttt{npm run benchmarks}) runs without a browser or network and writes the tables used in this paper. Table~\ref{tab:benchmarks} summarises it. The atmosphere reproduces the 1976 U.S. Standard Atmosphere~\cite{ussa1976} at seven altitudes from 0 to 47~km with pressure and density errors below \IsaMaxPressureErr~\%. Nine Totex latex balloons from 350 to 4000~g were simulated at the middle of their published payload range and at the published ascent rate (Fig.~\ref{fig:balloon}): \BalloonInside{} predictions fall inside the published burst-altitude range and the others lie at most \BalloonMaxOutside{}~km outside it, within the 1~km tolerance. For tapered wings ($\lambda=0.35$) of aspect ratio 6--10 the lifting-line lift slope is within \LLMaxSlopeErr~\% of the elliptic-wing value and the span efficiency is at least \LLMinE{}, consistent with the classical result that taper ratios near 0.3 are nearly elliptic~\cite{anderson2017}. Free-space losses agree with the Friis equation~\cite{itur525} to \FsplMaxErr~dB, the BPSK bit-error rate at 9.6~dB is within \BerErr~\% of $10^{-5}$~\cite{proakis2008}, dew points agree with Buck's formula~\cite{buck1981} to \DewMaxErr~K, and the WMO tropopause on the ISA profile is found within \TropErr~m of 11~km geopotential. Internal cases check that seeded simulations repeat exactly and that weapon-related tests are never offered.
+
+\input{generated/benchmarks.tex}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{fig-balloon.png}
+\caption{Predicted balloon burst altitude at mid payload against the published range for nine latex balloons.}
+\label{fig:balloon}
+\end{figure}
+
+Beyond the benchmarks, the code base has Node unit tests for every model and formula and browser tests for each build, an automated accessibility audit (axe) of 35 routes in light and dark themes, and performance budgets; all run in continuous integration before each deployment.
+
+\section{Educational Use and Evaluation Plan}
+The Learning Centre pairs each module with a lesson, worked examples and calculators. A usability and educational-value study is planned with the kit in the repository (\texttt{docs/usability-study}): informed consent, five design tasks of increasing difficulty, completion time and success, the System Usability Scale~\cite{brooke1996,bangor2008} and a pre/post concept test. No results are reported here; the study will be reported separately.
+
+\section{Limitations}
+The models are concept-level. Aerodynamics neglects twist, flaps and viscous interaction beyond a drag polar; structures are beam models of round tubes; flight dynamics uses concept-level derivatives; the radio link ignores terrain and antenna patterns; the radiosonde truth profile is idealised and its sensor models are generic. Failure rates in the FMEA are illustrative unless replaced with data, and modes are treated as independent. The qualification matrices cite standards but cannot replace them. Results must therefore be checked by analysis, test and qualified review before any flight decision; the application never labels a design flight-ready.
+
+\section{Conclusion}
+AEROLAB X shows that an integrated, auditable and validated drone-design laboratory can be delivered as a free, offline-capable web application. Its explicit provenance, formula registry and reproducible benchmarks make it suitable for teaching and for early trade studies, and its assurance module connects design choices to reliability and qualification planning in civilian and non-weapon roles. Future work includes the planned usability study, wind in the glide phase, formal change requests and higher-fidelity aerodynamic and structural models.
+
+\section*{Data and Code Availability}
+Source code, benchmark scripts and figure scripts are available at \url{https://github.com/batraamul/Drone_Design} under the Apache-2.0 licence; the live application is at \url{https://batraamul.github.io/Drone_Design/}. Running \texttt{npm run benchmarks} and \texttt{npm run figures} regenerates every number and figure in this paper.
+
+\section*{Acknowledgment}
+% Author: review and adapt this disclosure to the journal's policy before submission.
+Parts of the software, documentation and this draft were prepared with the assistance of an AI system (Anthropic Claude); the author reviewed, tested and takes responsibility for all content.
+
+\begin{thebibliography}{99}
+\bibitem{gundlach2012} J.~Gundlach, \emph{Designing Unmanned Aircraft Systems: A Comprehensive Approach}. Reston, VA, USA: AIAA, 2012.
+\bibitem{beard2012} R.~W. Beard and T.~W. McLain, \emph{Small Unmanned Aircraft: Theory and Practice}. Princeton, NJ, USA: Princeton Univ. Press, 2012.
+\bibitem{anderson2017} J.~D. Anderson, \emph{Fundamentals of Aerodynamics}, 6th~ed. New York, NY, USA: McGraw-Hill, 2017.
+\bibitem{leishman2006} J.~G. Leishman, \emph{Principles of Helicopter Aerodynamics}, 2nd~ed. Cambridge, U.K.: Cambridge Univ. Press, 2006.
+\bibitem{ussa1976} NOAA, NASA and USAF, \emph{U.S. Standard Atmosphere, 1976}. Washington, DC, USA: U.S. Government Printing Office, 1976.
+\bibitem{proakis2008} J.~G. Proakis and M.~Salehi, \emph{Digital Communications}, 5th~ed. New York, NY, USA: McGraw-Hill, 2008.
+\bibitem{itur525} \emph{Calculation of Free-Space Attenuation}, ITU-R Recommendation P.525-4, 2019.
+\bibitem{simon2006} D.~Simon, \emph{Optimal State Estimation: Kalman, $H_\infty$, and Nonlinear Approaches}. Hoboken, NJ, USA: Wiley, 2006.
+\bibitem{miloshevich2004} L.~M. Miloshevich, A.~Paukkunen, H.~V\"omel and S.~J. Oltmans, ``Development and validation of a time-lag correction for Vaisala radiosonde humidity measurements,'' \emph{J. Atmos. Ocean. Technol.}, vol.~21, no.~9, pp.~1305--1327, 2004.
+\bibitem{buck1981} A.~L. Buck, ``New equations for computing vapor pressure and enhancement factor,'' \emph{J. Appl. Meteorol.}, vol.~20, no.~12, pp.~1527--1532, 1981.
+\bibitem{milhdbk217f} \emph{Reliability Prediction of Electronic Equipment}, MIL-HDBK-217F, Notice~2, U.S. Dept. of Defense, 1995.
+\bibitem{milstd1629a} \emph{Procedures for Performing a Failure Mode, Effects and Criticality Analysis}, MIL-STD-1629A, U.S. Dept. of Defense, 1980.
+\bibitem{milstd810h} \emph{Environmental Engineering Considerations and Laboratory Tests}, MIL-STD-810H with Change Notice~1, U.S. Dept. of Defense, 2022.
+\bibitem{milstd461h} \emph{Requirements for the Control of Electromagnetic Interference Characteristics of Subsystems and Equipment}, MIL-STD-461H, U.S. Dept. of Defense, 2026.
+\bibitem{do160g} \emph{Environmental Conditions and Test Procedures for Airborne Equipment}, RTCA DO-160G, RTCA, Inc., 2010.
+\bibitem{easa2026} European Union Aviation Safety Agency, ``Global navigation satellite system outage and alterations leading to communication/navigation/surveillance degradation,'' Safety Information Bulletin 2022-02R4, Jul. 2026.
+\bibitem{rpnt2022} U.S. Department of Homeland Security S\&T and CISA, \emph{Resilient Positioning, Navigation, and Timing (PNT) Conformance Framework}, version~2.0, May 2022.
+\bibitem{brooke1996} J.~Brooke, ``SUS: A `quick and dirty' usability scale,'' in \emph{Usability Evaluation in Industry}, P.~W. Jordan \emph{et al.}, Eds. London, U.K.: Taylor \& Francis, 1996, pp.~189--194.
+\bibitem{bangor2008} A.~Bangor, P.~T. Kortum and J.~T. Miller, ``An empirical evaluation of the System Usability Scale,'' \emph{Int. J. Hum.-Comput. Interact.}, vol.~24, no.~6, pp.~574--594, 2008.
+\end{thebibliography}
+
+\end{document}
