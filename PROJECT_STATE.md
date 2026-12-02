@@ -241,7 +241,7 @@ Single source of truth for where development stands. Read this at the start of e
 - `npm run benchmarks`: 48 validation cases against independent references, all passing (`benchmarks/`); runs in CI.
 - `npm run figures`: six manuscript figures generated from the models; `paper/main.tex` (IEEE-style draft, numbers from `paper/generated/`); `npm run paper`.
 - Usability-study kit (`docs/usability-study/`) with SUS scoring (`scripts/sus-score.mjs`).
-- `.zenodo.json`, CITATION.cff 1.0.0, `docs/publication.md`; GitHub release v1.0.0.
+- `.zenodo.json`, CITATION.cff 1.0.0, `docs/publication.md`. The GitHub release and tag must be created by the owner (this session's tooling is not permitted to create releases or push tags).
 - Registry: Power, Components and Reports are now available. Modules still marked "partial" have scope items listed as further work.
 
 ## Pending modules
@@ -294,4 +294,4 @@ Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remai
 
 ## Next exact task
 
-**Owner actions:** turn on Zenodo for the repository and publish a release to mint the DOI; then compile `paper/main.tex` with IEEEtran and submit. See `docs/publication.md`. No further development task is scheduled.
+**Owner actions:** turn on Zenodo for the repository, then publish the GitHub release `v1.0.0` from `main` to mint the DOI; then compile `paper/main.tex` with IEEEtran and submit. See `docs/publication.md`. No further development task is scheduled.

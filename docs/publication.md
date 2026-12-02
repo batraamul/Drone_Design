@@ -14,15 +14,23 @@ npm run paper          # paper/main.pdf (needs pdflatex; uses IEEEtran.cls if in
 
 `npm run benchmarks` exits with an error if any case leaves its tolerance, and it also runs in CI. The manuscript takes every number from `paper/generated/`, so the text cannot drift from the code.
 
-## 2. Archive the release on Zenodo and get a DOI (owner)
+## 2. Publish the v1.0.0 release and get a DOI (owner)
+
+Do these steps in this order, so that Zenodo archives v1.0.0 itself.
 
 1. Sign in at <https://zenodo.org> with the GitHub account that owns `batraamul/Drone_Design`.
-2. Open **Account → GitHub** and switch the repository **on**. Zenodo then archives every new GitHub release.
-3. Publish (or re-publish) the GitHub release `v1.0.0`. If the release was created before step 2, create a new patch release (for example `v1.0.1`): Zenodo only archives releases made after the switch is on.
+2. Open **Account → GitHub** and switch the repository **on**.
+3. On GitHub, open **Releases → Draft a new release**:
+   - **Tag:** `v1.0.0` (create it on `main`, which is at the "Build 15 (v1.0.0)" commit).
+   - **Title:** "AEROLAB X 1.0.0 — Open publication".
+   - **Notes:** paste the 1.0.0 section of `CHANGELOG.md`.
+   - **Attachments (optional):** the manuscript PDF (`npm run paper`) and `benchmarks/RESULTS.md`.
+
+   Publish the release.
 4. Zenodo reads `.zenodo.json` (title, creator, licence, keywords) and mints two DOIs: a *version* DOI and a *concept* DOI covering all versions. Cite the concept DOI in general and the version DOI for exact reproducibility.
 5. Add the DOI to:
    - `CITATION.cff` (`doi:`);
-   - the README badge;
+   - the README;
    - the footnote in `paper/main.tex` ("Archived release: …").
 
    Then commit.

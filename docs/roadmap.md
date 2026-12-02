@@ -142,8 +142,8 @@ Also in v0.5.0:
 1. **Benchmarks:** `npm run benchmarks` runs 48 cases (atmosphere, balloon burst, lifting line, radio, meteorology, reproducibility, assurance logic) against independent references. All pass, and the suite runs in CI. Done.
 2. **Figures and manuscript:** `npm run figures` regenerates six figures from the models. `paper/main.tex` is an IEEE-style draft whose numbers come from generated macro files; `npm run paper` compiles it. Done.
 3. **Usability-study kit:** protocol, tasks, SUS, pre/post concept test, consent template, data template and a scoring script. No study has been run. Done.
-4. **Release:** `.zenodo.json`, CITATION.cff 1.0.0, GitHub release v1.0.0. Done.
-5. **Owner actions:** switch Zenodo on and re-release to mint the DOI; compile with IEEEtran and submit. See `docs/publication.md`.
+4. **Release metadata:** `.zenodo.json` and CITATION.cff 1.0.0. Done.
+5. **Owner actions:** switch Zenodo on, publish the GitHub release `v1.0.0` (mints the DOI), then compile with IEEEtran and submit. See `docs/publication.md`.
 
 ## After 1.0 (further work)
 

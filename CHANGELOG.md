@@ -21,7 +21,7 @@ All fifteen planned builds are complete.
   Results are in `benchmarks/RESULTS.md`; the suite also runs in CI.
 - **Manuscript draft:** `paper/main.tex` (IEEE style). `npm run figures` regenerates six figures from the models, and every number in the text comes from generated files; `npm run paper` builds the PDF.
 - **Usability-study kit:** `docs/usability-study/`, with the protocol, tasks, SUS, concept test, consent and data templates, and `scripts/sus-score.mjs`.
-- **Release metadata:** `.zenodo.json` and CITATION.cff 1.0.0; `docs/publication.md` covers reproducing, archiving (DOI) and submitting.
+- **Release metadata:** `.zenodo.json` and CITATION.cff 1.0.0; `docs/publication.md` covers reproducing, publishing the release with Zenodo for a DOI, and submitting.
 
 ### Changed
 
