@@ -30,7 +30,7 @@ AEROLAB X is for education and conceptual design. These are the known limits of 
 | Payload | Pinhole nadir camera; no gimbal, lens distortion or rolling shutter |
 | Micro drones | Scaling fits and quasi-steady flapping wings; cannot validate insect-scale hardware |
 | AI lab | Synthetic data; feature-based network, not a convolutional network on pixels; 2-D planning with static zones; tabular reinforcement learning |
-| Safety | Generic FMEA starting scores; parts-count reliability with illustrative failure rates; test matrices are planning aids that cite, not reproduce, the standards |
+| Safety | Generic FMEA starting scores; parts-count reliability with illustrative failure rates, independent modes and no common-cause failures; test matrices are planning aids that cite, not reproduce, the standards (revisions checked 2 December 2026); no formal change requests |
 | Sounding | Spherical-balloon ascent model; simplified radiosonde sensor models; WMO-style text export (not a coded TEMP or BUFR message) |
 
 ## Application

@@ -5,7 +5,7 @@
 import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
-const ROUTES = ['#/dashboard', '#/projects', '#/summary', '#/formulas', '#/architecture', '#/design-studio', '#/micro-lab', '#/avionics', '#/link', '#/propulsion', '#/power', '#/balance', '#/aerodynamics', '#/structures', '#/flight-dynamics', '#/payload', '#/mission', '#/simulator', '#/sounding', '#/ai-lab', '#/ai-lab?tab=planning', '#/ai-lab?tab=learning', '#/ai-lab?tab=health', '#/ai-lab?tab=edge', '#/safety', '#/components', '#/reports', '#/learning', '#/learning/digital-twin', '#/settings'];
+const ROUTES = ['#/dashboard', '#/projects', '#/summary', '#/formulas', '#/architecture', '#/design-studio', '#/micro-lab', '#/avionics', '#/link', '#/propulsion', '#/power', '#/balance', '#/aerodynamics', '#/structures', '#/flight-dynamics', '#/payload', '#/mission', '#/simulator', '#/sounding', '#/ai-lab', '#/ai-lab?tab=planning', '#/ai-lab?tab=learning', '#/ai-lab?tab=health', '#/ai-lab?tab=edge', '#/safety', '#/safety?tab=qualification', '#/safety?tab=reliability', '#/safety?tab=traceability', '#/safety?tab=baselines', '#/safety?tab=checklists', '#/components', '#/reports', '#/learning', '#/learning/digital-twin', '#/settings'];
 
 async function openExample(page) {
   await page.goto('./#/projects');

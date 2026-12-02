@@ -2,11 +2,11 @@
 
 All engineering quantities are stored in **SI units**. Every document carries a schema version so it can be migrated forward.
 
-## 1. Project document (schema version 13)
+## 1. Project document (schema version 14)
 
 | Field | Type | Description |
 |---|---|---|
-| `schemaVersion` | integer | Document schema version (currently 13; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8, 10 = Build 9, 11 = Build 10, 12 = Build 11, 13 = Build 13) |
+| `schemaVersion` | integer | Document schema version (currently 14; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8, 10 = Build 9, 11 = Build 10, 12 = Build 11, 13 = Build 13, 14 = Build 14) |
 | `id` | string `prj_…` | Stable project identifier |
 | `revision` | integer | Persistence revision; increments on every save; used for conflict detection |
 | `name` | string ≤ 120 | Project name |
@@ -166,6 +166,18 @@ The 9→10 migration fills them with defaults.
 `{ tempOffset: K, surfaceRH, surfaceWind: m/s, jetWind: m/s, tauT: s, tauU: s, daytime, correctLag, seed }`
 
 These are the settings of the simulated radiosonde flown during the balloon ascent. The 12→13 migration adds the defaults.
+
+### Assurance (`modules.assurance`, schema 14)
+
+`{ profile, tests, verification, baselines, checklists, reliability }`:
+- `profile`: `{ minTemp: °C, maxTemp: °C, rain, saltFog, dust, icing, solar, lightning }`, the operating environment;
+- `tests`: `{ [testId]: { status: 'planned' | 'in-progress' | 'passed' | 'failed' | 'waived', note } }`, keyed by the ids in `QUAL_TESTS` (for example `810-514`, `461-RE102`, `160-8`);
+- `verification`: `{ [requirementKey]: { method: 'analysis' | 'simulation' | 'test' | 'inspection' | 'demonstration', note, verified } }`;
+- `baselines`: `[{ versionId, number, label, at }]`, saved versions marked as baselines;
+- `checklists`: `{ [itemId]: 'todo' | 'done' | 'na' }`;
+- `reliability`: `{ hours: h | null (null = from the mission plan), target: probability of loss per flight }`.
+
+The 13→14 migration adds the defaults. Unknown test, requirement or checklist ids are dropped on import.
 
 ### Safety (`modules.safety`, schema 12)
 

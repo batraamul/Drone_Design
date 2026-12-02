@@ -1720,3 +1720,16 @@ line.view2d__rotor--cruise {
 .pp__key.tornado-low { height: 10px; border: 0; background: var(--accent-3, #3b82f6); }
 .pp__key.tornado-high { height: 10px; border: 0; background: var(--warn); }
 .compare--win { color: var(--ok); font-weight: 700; }
+
+/* Build 14: assurance tabs */
+.profile-flags { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 0 16px; }
+.checklist { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.checklist__item { display: grid; grid-template-columns: minmax(130px, 160px) 1fr; gap: 12px; align-items: start; padding-bottom: 12px; border-bottom: 1px solid var(--line); }
+.checklist__item:last-child { border-bottom: 0; padding-bottom: 0; }
+.checklist__item p { margin: 0 0 4px; }
+.qual-table td:nth-child(2) { min-width: 220px; }
+@media (max-width: 640px) { .checklist__item { grid-template-columns: 1fr; } }
+.profile-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.profile-option { display: flex; flex-direction: column; gap: 6px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.profile-option p { margin: 0; }
+.profile-option .btn { align-self: flex-start; margin-top: auto; }

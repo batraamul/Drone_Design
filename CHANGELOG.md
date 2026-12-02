@@ -2,6 +2,30 @@
 
 All notable changes to AEROLAB X are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.15.0] — 2026-12-02 — Build 14: Defence applications and assurance (non-weapon)
+
+### Added
+
+- **Qualification planning** (Safety & Reliability → Qualification):
+  - 38 tests from MIL-STD-810H (with Change 1), MIL-STD-461H (April 2026) and RTCA DO-160G;
+  - each marked *applies*, *consider* or *not applicable* from the operating environment and the design (altitude, sounding mission, radios);
+  - status and notes per test, and a CSV test plan;
+  - weapon-related methods (gunfire shock, ballistic shock) are not offered.
+- **Application profiles:** high-altitude cold, logistics resupply, coastal search and rescue, disaster relief and meteorological support. Each sets the environment and the operating altitude, so the whole design is re-sized.
+- **Reliability & FMECA:**
+  - mission reliability, MTBF and loss probability per flight against a target;
+  - redundancy credit when one of six or more motors fails;
+  - severity categories I–IV and the most critical modes;
+  - a fault-tree export.
+- **Traceability:** each requirement against its design value, with a verification method, evidence note, "verified" flag and status.
+- **Baselines:** mark saved versions as baselines; see the results, parts and requirements that changed since.
+- **Research checklists:** link security and GNSS-denied navigation, each item linked to its source.
+- Four reliability formulas; project schema **v14** (`modules.assurance`).
+
+### Fixed
+
+- Engineering Reports: comparing with a saved version or another project compared against an empty design.
+
 ## [0.14.0] — 2026-12-02 — Build 13: Stratospheric sounding
 
 ### Added

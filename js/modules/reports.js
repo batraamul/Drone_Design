@@ -116,8 +116,8 @@ async function loadSource(ctx, value) {
     d.modules = { ...d.modules, ...init.modules };
     return d;
   }
-  if (value.startsWith('ver:')) return sanitizeProject(migrateProject((await ctx.projects.getVersion(value.slice(4))).snapshot).doc);
-  return sanitizeProject(migrateProject(await ctx.projects.getStoredProject(value.slice(4))).doc);
+  if (value.startsWith('ver:')) return sanitizeProject(migrateProject((await ctx.projects.getVersion(value.slice(4))).snapshot).doc).doc;
+  return sanitizeProject(migrateProject(await ctx.projects.getStoredProject(value.slice(4))).doc).doc;
 }
 
 function comparisonCard(ctx, state, rerender) {

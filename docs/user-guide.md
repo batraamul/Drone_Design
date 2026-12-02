@@ -47,11 +47,11 @@ Every number shows **where it comes from**: hover over or open any result to see
 - **Safety & Reliability:**
   - FMEA filled from your design;
   - risk matrix;
-  - qualification test planning;
-  - reliability and FMECA;
-  - requirements traceability;
-  - design baselines;
-  - research checklists.
+  - qualification test planning: MIL-STD-810H, MIL-STD-461H and RTCA DO-160G matrices from your operating environment, with application profiles (high-altitude cold, logistics, coastal search and rescue, disaster relief, meteorological support) and a CSV test plan;
+  - reliability and FMECA: mission reliability, MTBF, loss probability against a target, severity categories, the most critical modes and a fault-tree export;
+  - requirements traceability: each requirement against its design value, with a verification method, evidence and status;
+  - design baselines: mark saved versions as baselines and see every change since then;
+  - research checklists: link security and GNSS-denied navigation, each item with its source.
 - **Engineering Reports:** a versioned, printable report (HTML and Markdown); sensitivity (tornado) charts; comparison with saved versions, other projects or examples.
 - **Formula Library:** every built-in formula with its model, test and documentation, plus your own formulas with units checked.
 - **Learning Centre:** lessons with calculators and quizzes, and links to NPTEL, Coursera and tools.

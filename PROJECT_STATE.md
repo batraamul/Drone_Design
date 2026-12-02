@@ -4,8 +4,8 @@ Single source of truth for where development stands. Read this at the start of e
 
 | Item | State |
 |---|---|
-| Current build | **Build 13 — Stratospheric sounding: complete** (Builds 1–12 complete) |
-| Application version | 0.14.0 (Build 13) |
+| Current build | **Build 14 — Defence applications and assurance: complete** (Builds 1–13 complete) |
+| Application version | 0.15.0 (Build 14) |
 | Licence | Apache-2.0 (LICENSE, NOTICE, CITATION.cff) since v0.4.0 |
 | Repository | `batraamul/Drone_Design` — was empty at inspection (2026-11-21); nothing to preserve |
 | Current commit | Build 1 on `main`, pushed 2026-11-22; GitHub Actions "Test and build" job passed on GitHub |
@@ -223,9 +223,22 @@ Single source of truth for where development stands. Read this at the start of e
 - Sounding page: radiosonde settings card, profile card (charts, standard levels, export and import), validation card.
 - Schema v13 (`modules.sounding.radiosonde`); 4 new formulas.
 
+## Completed (v0.15.0 — Build 14)
+
+- `js/engineering/assurance.js`:
+  - qualification matrix: 38 tests from MIL-STD-810H, MIL-STD-461H and DO-160G, with applicability rules and statuses, exported as CSV;
+  - application profiles;
+  - reliability summary with the k-out-of-n motor credit, and a fault tree;
+  - traceability;
+  - baseline diffs;
+  - research checklists with sources.
+- `js/modules/assurance-tabs.js`: five new tabs on Safety & Reliability.
+- Schema v14 (`modules.assurance`); 4 reliability formulas; docs §30–31.
+- Fix: Reports comparison with saved versions and other projects compared against an empty design (`sanitizeProject` returns `{doc}`).
+
 ## Pending modules
 
-Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Defence applications and assurance (Build 14) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
+Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Learning Centre completion (continuous) · Glide wind drift (later) · Change requests (later) · Open publication (Build 15).
 
 ## Known issues and limitations
 
@@ -273,4 +286,4 @@ Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remai
 
 ## Next exact task
 
-**Build 14, task 1:** Qualification test matrices, then reliability and FMECA, traceability and baselines, and the research checklists. See `docs/roadmap.md` (Build 14 plan).
+**Build 15, task 1:** `npm run benchmarks`, then figures, the manuscript, the usability kit and the v1.0.0 release. See `docs/roadmap.md` (Build 15 plan).

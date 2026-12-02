@@ -970,9 +970,137 @@ A JSON export carries the same data for other tools.
 
 **Tests.** `tests/engineering/radiosonde.test.mjs`.
 
-## 30. (reserved for Build 14: assurance planning)
+## 30. Qualification planning, traceability, baselines and research checklists — `js/engineering/assurance.js` (Build 14)
 
-## 31. (reserved for Build 14: FMECA and reliability)
+**Scope.** Planning aids for civilian and non-weapon roles. The application cites standards by number, revision and clause so that they can be consulted; it does not reproduce their text. It does not qualify, certify or approve anything. Weapon-related methods are deliberately not offered: MIL-STD-810H Method 519 (gunfire shock) and Method 522 (ballistic shock).
+
+**Standards and revisions** (checked on 2026-12-02):
+
+| Standard | Revision cited | Checked against |
+|---|---|---|
+| MIL-STD-810H | with Change Notice 1 (18 May 2022) | revision history (Wikipedia, MIL-STD-810) |
+| MIL-STD-461H | 17 April 2026, superseding MIL-STD-461G (11 December 2015); no new requirements, same designations | Javor, "MIL-STD-461H: A Review", *In Compliance*, June 2026 |
+| RTCA DO-160G | 8 December 2010, Change 1 (16 December 2014); DO-160H in preparation | FAA AC 21-16G; RTCA document list |
+
+Method numbers are those of MIL-STD-810H; check Change 1 and the contract before use.
+
+**Applicability.** Each test has a rule over the *design facts*:
+- the operating-environment profile the user enters: lowest and highest temperature, rain, salt fog, sand and dust, icing, solar exposure, lightning;
+- the ceiling: the sounding burst altitude (at least 30 km) when the balloon mission is on, otherwise the operating altitude plus the mission height;
+- whether the design carries a transmitter (the Link Lab is set up, or a radio is in the parts list);
+- whether a stratospheric ascent is planned. It forces the lowest temperature to −70 °C or below, and makes temperature shock, icing and combined environments applicable.
+
+Each rule returns **yes**, **consider** (the standard or procurement decides) or **no**, with a one-line reason. The user records a status (planned, in progress, passed, failed, not needed) and a note for each test. The plan downloads as CSV.
+
+**Traceability.** Each design requirement is linked to the design value that answers it, through the same evaluator as §27:
+
+| Requirement | Design value | Condition for "met" |
+|---|---|---|
+| Maximum take-off mass | take-off mass | ≤ |
+| Endurance | predicted endurance | ≥ |
+| Range | predicted range | ≥ |
+| Cruise speed | stall speed | V_c ≥ 1.3 V_s |
+
+Each row also carries a verification method (analysis, simulation, test, inspection, demonstration) and an evidence note. The status is one of:
+- *met / not met by analysis* (a prediction);
+- *verified* (set by the user when evidence exists);
+- *simulation evidence* (maximum wind, when digital-twin runs are saved);
+- *open*.
+
+Every design-check error is counted as an open derived requirement.
+
+**Baselines.** A baseline is a saved version marked by the user. Comparing the current design with a baseline lists:
+- the results that changed;
+- parts added, removed or changed (matched by type and name);
+- requirement values that changed.
+
+**Application profiles (non-weapon).** Each profile is a preset of an operating environment plus an operating altitude:
+
+| Profile | Altitude | Temperature range |
+|---|---|---|
+| High-altitude cold operations | 4500 m | −30 to 25 °C |
+| Logistics resupply | 1500 m | −5 to 48 °C |
+| Coastal search and rescue | 50 m | 0 to 40 °C |
+| Disaster relief | 300 m | 5 to 45 °C |
+| Meteorological support | 250 m | −20 to 45 °C |
+
+Applying one writes the environment and `requirements.operatingAltitude`. The whole chain (density, power, endurance, test matrix) is then recomputed, and the change can be undone.
+
+**Research checklists.** Every item names its source:
+- **Link security:**
+  - MAVLink 2 message signing, which authenticates but does not encrypt;
+  - key provisioning;
+  - confidentiality where needed;
+  - lost-link behaviour tested in the twin;
+  - spectrum licensing;
+  - Remote ID (ASTM F3411);
+  - a security risk assessment (RTCA DO-326A).
+- **GNSS-denied navigation:**
+  - jamming and spoofing detection (EASA SIB 2022-02R4, 3 July 2026);
+  - resilience behaviours (DHS S&T / CISA Resilient PNT Conformance Framework v2.0, May 2022);
+  - an EKF dead-reckoning fallback;
+  - twin simulation of GNSS loss;
+  - multi-constellation receivers.
+
+**Tests.** `tests/engineering/assurance.test.mjs`.
+
+## 31. Reliability prediction and FMECA — `js/engineering/safety.js` `criticality`, `assurance.js` `reliabilitySummary` (Build 14)
+
+**Failure rates.** Part failure rates λ_p (per 10⁶ h) come from the FMEA rows (§28). They are illustrative unless the user replaces them. Each rate is multiplied by an environment factor π_E, after the MIL-HDBK-217F use environments:
+
+| Environment | π_E |
+|---|---|
+| Ground benign | 0.5 |
+| Ground fixed | 1 |
+| Airborne uninhabited | 4 |
+| Harsh | 8 |
+
+**Modal criticality** (MIL-STD-1629A, Task 102): C_m = β α λ_p π_E t, where:
+- β is the probability that the effect follows;
+- α is the failure-mode ratio;
+- t is the flight time.
+
+C_m is reported in failures per 10⁶ flights.
+
+**Severity categories.** FMEA severity maps to the categories as follows:
+
+| Severity | Category |
+|---|---|
+| 9–10 | I (catastrophic) |
+| 7–8 | II (critical) |
+| 4–6 | III (marginal) |
+| 1–3 | IV (minor) |
+
+**System reliability.**
+- Parts are in series: R_s = exp(−Σ λ_i t).
+- With six or more lift rotors, the motors form a k-out-of-n group with k = n − 1: R_m = Σ_{j=k}^{n} C(n, j) r^j (1 − r)^{n−j}, with r = exp(−λ_motor t).
+- R = R_s R_m.
+- MTBF = t / (−ln R).
+
+**Loss of aircraft per flight.** P_loss = 1 − exp(−Σ C_m(category I, single-point) / 10⁶) · (1 − P_motors).
+- The category I modes are treated as independent.
+- With six or more lift rotors (k = n − 1), catastrophic motor modes are not counted as single points. They enter through P_motors, the probability that more than n − k motors fail in one flight. P_motors uses the binomial formula above, with the per-motor probability q = 1 − exp(−Σ C_m(motor) / (10⁶ n)).
+- P_loss is compared with a target the user chooses (1 in 10² to 1 in 10⁵ flights).
+
+**Fault tree.** The fault tree is exported as indented text:
+- the top event "loss of aircraft" is an OR of the single-point category I modes;
+- a k-out-of-n gate covers the motor group;
+- each basic event shows its probability per flight.
+
+**Flight time.** In order of preference:
+1. the value the user sets;
+2. the mission-plan time;
+3. the predicted endurance;
+4. 0.5 h.
+
+**Limitations.**
+- Constant failure rates (no wear-out).
+- Independence of modes.
+- Illustrative default rates.
+- No common-cause failures (the motor gate assumes independent motors).
+- No software reliability.
+
+**Tests.** `tests/engineering/assurance.test.mjs`, `tests/engineering/reports.test.mjs`.
 
 ## 32. Further work (beyond the fifteen builds)
 

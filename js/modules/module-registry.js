@@ -325,7 +325,7 @@ export const MODULES = Object.freeze([
     title: 'Safety & Reliability',
     icon: 'shield',
     group: 'assurance',
-    status: 'partial',
+    status: 'available',
     builds: [11, 14],
     summary: 'FMEA with risk priority numbers and a risk matrix, seeded from the design (Build 11); qualification planning, reliability and FMECA, traceability and checklists (Build 14).',
     scope: [

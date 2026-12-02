@@ -17,7 +17,7 @@ Fifteen controlled builds: the twelve of the master prompt (§26) plus three ext
 | 11 | Engineering intelligence and reports | Compatibility engine, warnings, sensitivity analysis, design comparison, FMEA, exportable reports | Warnings explainable; reports include assumptions and versioning | **Complete — v0.12.0** |
 | 12 | Release | Regression, performance, storage, UI, accessibility, browser and deployment testing; documentation; release | Clean deployment, stable application, verified update flow, documented limitations | **Complete — v0.13.0** |
 | 13 | Stratospheric sounding | Balloon ascent and burst model; release-to-glide transition; glide-back recovery simulation (low Reynolds number); radiosonde sensor models with error and lag; WMO-style profile export | Ascent rate and burst altitude agree with published balloon data within a stated tolerance; simulated profiles export and re-import; all simulated data labelled | **Complete — v0.14.0** (9/9 Totex balloons within 1 km of the published burst range) |
-| 14 | Defence applications and assurance | Environmental and EMC qualification test planning (MIL-STD-810H, MIL-STD-461G, RTCA DO-160G-style matrices); reliability prediction and FMECA; requirements traceability and configuration management; link-security and GNSS-denied navigation research checklists | Every requirement traces to design data and a verification method; FMECA and reliability results reproducible; every checklist cites its source standard and revision | Planned |
+| 14 | Defence applications and assurance | Environmental and EMC qualification test planning (MIL-STD-810H, MIL-STD-461H, RTCA DO-160G-style matrices); reliability prediction and FMECA; requirements traceability and configuration management; link-security and GNSS-denied navigation research checklists | Every requirement traces to design data and a verification method; FMECA and reliability results reproducible; every checklist cites its source standard and revision | **Complete — v0.15.0** |
 | 15 | Open publication | Validation benchmark suite against published data; usability-study kit; reproducible results package; Apache-2.0 release with CITATION.cff and archived DOI (Zenodo); manuscript for an IEEE Transactions venue | Benchmarks reproduce from a clean clone with one command; archived release with DOI; manuscript figures generated from the released code | Planned |
 
 ## Build 2 (complete, v0.3.0)
@@ -126,12 +126,23 @@ Also in v0.5.0:
 2. **Radiosonde sensors:** temperature lag growing with altitude, daytime solar heating, humidity lag growing in the cold, noise, GNSS wind; lag correction; WMO tropopause. Done.
 3. **WMO-style profile:** standard levels and the full 1 s profile in a labelled text format, exported and re-imported. Done.
 
-## Build 14 plan (next)
+## Build 14 (complete, v0.15.0)
 
-1. **Qualification test planning:** environmental (MIL-STD-810H), EMC (MIL-STD-461G) and airborne-equipment (RTCA DO-160G) matrices driven by the design's environment. ← *next exact task*
-2. **Reliability and FMECA:** parts-count prediction, environment factor, k-out-of-N motors, mode criticality.
-3. **Traceability and configuration management:** requirement → design data → verification method → status; design baselines with differences.
-4. **Research checklists:** link security and GNSS-denied navigation, each item citing its source and revision.
+1. **Qualification test planning:** 38 tests from MIL-STD-810H (with Change 1), MIL-STD-461H (April 2026; designations unchanged from 461G) and RTCA DO-160G. Applicability comes from the operating environment and the design. Each test has a status and a note, and the plan exports as CSV. Weapon-related methods (gunfire and ballistic shock) are excluded. Done.
+2. **Application profiles (non-weapon):** high-altitude cold, logistics, coastal search and rescue, disaster relief, meteorological support. Each re-sizes the design through the operating altitude. Done.
+3. **Reliability and FMECA:** environment factor, severity categories I–IV, modal criticality, k-out-of-n motor credit, loss probability against a target, fault-tree export. Done.
+4. **Traceability and configuration management:** requirement → design value → verification method → evidence → status; baselines from saved versions with result, parts and requirement differences. Done.
+5. **Research checklists:** link security and GNSS-denied navigation. Each item cites its source (MAVLink 2 signing, RTCA DO-326A, ASTM F3411, EASA SIB 2022-02R4, Resilient PNT Conformance Framework v2.0). Done.
+6. **Deferred:**
+   - formal change requests (baselines and diffs cover the need for now);
+   - the Defence Science Journal template and the patent-disclosure draft. Prior-art searches need the author; the manuscript work moves to Build 15.
+
+## Build 15 plan (next)
+
+1. **Benchmarks:** `npm run benchmarks` from a clean clone. ← *next exact task*
+2. **Figures and manuscript:** a figure script and an IEEE-style manuscript draft in `paper/`.
+3. **Usability-study kit:** protocol, tasks and SUS questionnaire.
+4. **Release:** `.zenodo.json`, CITATION.cff 1.0.0, tagged v1.0.0 release.
 
 ## Extension builds 13–15 (detail)
 
