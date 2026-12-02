@@ -1239,6 +1239,78 @@ export const LESSONS = Object.freeze([
       'P. C. Mahalanobis (1936); B. Saha, K. Goebel, Modeling Li-ion battery capacity depletion (2009).',
     ],
   },
+  {
+    id: 'digital-twin',
+    title: 'Digital twins: flying the mission before it flies',
+    icon: 'simulator',
+    level: 'Systems',
+    minutes: 20,
+    summary: 'How a digital twin joins the aircraft, sensors, navigation, radio, battery and health models on one clock, and how failsafes are tested safely in simulation.',
+    beginner: [
+      'A digital twin is a simulated copy of the aircraft and its mission. It "flies" the planned route with simulated wind, simulated sensors and the same estimators the aircraft would use.',
+      'Because everything runs on one clock, you can replay the flight and see, at any moment, where the aircraft really was, where it thought it was, how much battery was left and how strong the radio link was.',
+      'Faults are injected on purpose — losing GNSS, losing the radio link, a motor that starts to draw more power — to check that the failsafes do the right thing: loiter, return home or land.',
+      'A twin is only as good as its models. It prepares, but never replaces, simulator testing with the real autopilot software and careful flight testing.',
+    ],
+    theory: [
+      'The aircraft is a point mass flying a carrot point ahead on each leg, using the navigation filter\'s estimate. Winged aircraft hold airspeed (wind triangle); multirotors hold ground speed. Power comes from the mission\'s P(V) model, energy is integrated, and the battery failsafe compares the energy left with the energy needed to fly home plus the reserve.',
+      'Virtual sensors add documented noise, bias and lag: GNSS, an IMU, a barometer with a first-order lag, a power monitor and camera triggers. The EKF runs on them, so guidance sees estimation errors.',
+      'A cumulative-sum (CUSUM) detector accumulates the relative difference between measured and expected power; a persistent excess of a few per cent raises an alarm within seconds, while noise does not.',
+      'Every run is seeded: the same settings and seed always give the same flight, so a result can be saved, shared and reproduced.',
+    ],
+    equations: [
+      { expression: 'E_RTL = (d / 0.7V) P_cruise + (h / ẇ) P_descent + E_reserve', note: 'Energy needed to return home.' },
+      { expression: 'S = max(0, S + r − k)', note: 'CUSUM step on the power residual r.' },
+      { expression: 'w′ = e^(−Δt/τ) w + √(1 − e^(−2Δt/τ)) σ n', note: 'Gust as a first-order Gauss–Markov process.' },
+    ],
+    variables: [
+      { symbol: 'd, h', meaning: 'Distance from home, height', unit: 'm' },
+      { symbol: 'r, k', meaning: 'Relative power residual, allowance', unit: '—' },
+      { symbol: 'τ, σ', meaning: 'Gust correlation time and strength', unit: 's, m/s' },
+    ],
+    example: () => {
+      const e = (400 / 7) * 180 + (100 / 1.5) * 150 + 30000;
+      return {
+        title: 'When must a 10 m/s quadcopter turn for home?',
+        steps: [
+          '400 m from home at 100 m height; cruise power 180 W, descent power 150 W, reserve 30 kJ.',
+          `Flying home at 0.7 × 10 m/s takes ${n(400 / 7, 3)} s: ${n((400 / 7) * 180 / 1000, 3)} kJ.`,
+          `Descending 100 m at 1.5 m/s takes ${n(100 / 1.5, 3)} s: ${n((100 / 1.5) * 150 / 1000, 3)} kJ.`,
+          `Total with the reserve: ${n(e / 1000, 3)} kJ (${n(e / 3600, 3)} Wh). Below this, the twin turns for home.`,
+        ],
+      };
+    },
+    calculator: null,
+    practical: [
+      'Test each failsafe in simulation before enabling it on an aircraft, and again in a controlled flight test.',
+      'Save the run that justified a decision, with its seed and app version.',
+      'Compare the twin\'s energy with real flight logs and correct the model where they differ.',
+    ],
+    mistakes: [
+      'Trusting a twin\'s endurance without validating its power model against measurement.',
+      'Testing only the fault-free scenario.',
+      'Forgetting that a navigation filter without heading information drifts quickly when GNSS is lost.',
+    ],
+    quiz: [
+      {
+        question: 'Why does the twin steer using the EKF estimate rather than the true position?',
+        options: ['It is faster to compute', 'So that navigation errors affect the flown path, as on a real aircraft', 'The true position is unknown to the simulator', 'To save battery'],
+        answer: 1,
+        explanation: 'A real autopilot only knows its estimate; flying on it shows the effect of GNSS loss and sensor errors.',
+      },
+      {
+        question: 'A CUSUM detector raises an alarm when:',
+        options: ['One sample is high', 'A small excess persists long enough', 'The battery is empty', 'GNSS is lost'],
+        answer: 1,
+        explanation: 'It accumulates the residual above an allowance, so persistent small changes are found while single noisy samples are ignored.',
+      },
+    ],
+    references: [
+      'E. S. Page, Continuous inspection schemes, Biometrika 41 (1954).',
+      'A. Gelb (ed.), Applied Optimal Estimation, MIT Press (1974).',
+      'F. Tao et al., Digital twin in industry: state-of-the-art, IEEE Trans. Industrial Informatics 15 (2019).',
+    ],
+  },
 ]);
 
 export const LEARNING_PATHS = Object.freeze([
@@ -1253,7 +1325,7 @@ export const LEARNING_PATHS = Object.freeze([
   { title: 'Payloads and mission planning', lessons: ['payload-mission'], status: 'available' },
   { title: 'Computer vision and sensor fusion', lessons: ['radio-link-fusion'], status: 'available' },
   { title: 'Navigation, autonomy and edge AI', lessons: ['learning-planning-health'], status: 'available' },
-  { title: 'Digital twins', build: 10 },
+  { title: 'Digital twins', lessons: ['digital-twin'], status: 'available' },
   { title: 'Micro aerial vehicles', lessons: ['radio-link-fusion'], status: 'available' },
 ]);
 

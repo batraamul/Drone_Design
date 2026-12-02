@@ -2,6 +2,25 @@
 
 All notable changes to AEROLAB X are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.11.0] — 2026-12-02 — Build 10: Integrated digital twin
+
+### Added
+
+- **Flight Simulator & Digital Twin** (new page):
+  - flies your Mission Planner route in simulation with the mission wind plus gusts, your power model and battery;
+  - virtual GNSS, IMU, barometer, power monitor and camera;
+  - the navigation filter steers the aircraft, so sensor errors show up in the flown path;
+  - a motor-health monitor (CUSUM) and the radio-link margin run on the same clock;
+  - inject GNSS loss, link loss or motor degradation and choose the failsafes (loiter, return to launch, land, continue); low battery always returns home;
+  - map of planned, flown and estimated paths with photo positions and events; a replay slider with a synchronised readout; timeline charts and an event log;
+  - save runs in the project (with seed and app version) and download them as JSON or CSV.
+- Lesson "Digital twins"; three more built-in formulas (78 in all).
+- Project schema **v11** (`modules.twin`).
+
+### Changed
+
+- The navigation EKF is now a shared component with mid-step heading rotation, which is more accurate in tight turns, and an optional heading update.
+
 ## [0.10.0] — 2026-12-02 — Build 9: Learned perception, path planning, safe learning and health monitoring
 
 ### Added

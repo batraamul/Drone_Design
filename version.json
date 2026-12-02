@@ -1,8 +1,8 @@
 {
   "app": "AEROLAB X",
-  "version": "0.10.0",
-  "build": 9,
-  "buildName": "Learned perception, path planning, safe learning and health monitoring",
+  "version": "0.11.0",
+  "build": 10,
+  "buildName": "Integrated digital twin",
   "commit": "dev",
   "builtAt": null
 }

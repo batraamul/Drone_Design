@@ -1671,3 +1671,24 @@ line.view2d__rotor--cruise {
 .rl__cell--route { fill: color-mix(in srgb, var(--accent) 18%, var(--bg-1)); }
 .rl__label { font: 600 16px var(--font-mono); fill: var(--text-1); }
 .edge--slow { color: var(--danger); }
+
+/* ==== Build 10: digital twin ============================================================= */
+.tw { margin: 0; display: grid; gap: 6px; min-width: 0; }
+.tw svg { width: 100%; height: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+.tw__bg { fill: var(--bg-1); }
+.tw__plan { fill: none; stroke: var(--text-3); stroke-width: 1.5; stroke-dasharray: 6 5; }
+.tw__true { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.tw__ekf { fill: none; stroke: var(--warn); stroke-width: 1.2; opacity: 0.85; }
+.tw__photo { fill: var(--ok); }
+.tw__home { fill: var(--bg-1); stroke: var(--ok); stroke-width: 2.5; }
+.tw__event { fill: var(--warn); stroke: var(--bg-1); }
+.tw__event--alarm { fill: var(--danger); }
+.tw__now { fill: var(--accent); stroke: var(--bg-1); stroke-width: 3; }
+.pp__key.tw-plan { border-top-style: dashed; border-color: var(--text-3); }
+.pp__key.tw-true { border-color: var(--accent); }
+.pp__key.tw-ekf { border-color: var(--warn); border-top-width: 2px; }
+.pp__key.tw-photo { width: 8px; height: 8px; border: 0; border-radius: 50%; background: var(--ok); }
+.pp__key.tw-event { width: 0; height: 0; border-top: 0; border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--warn); }
+.tw__readout { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); min-width: 260px; }
+.tw__read { display: flex; justify-content: space-between; gap: 12px; font-size: 0.88rem; }
+.tw__slider { width: 100%; accent-color: var(--accent); }

@@ -4,8 +4,8 @@ Single source of truth for where development stands. Read this at the start of e
 
 | Item | State |
 |---|---|
-| Current build | **Build 9 — Learned perception, path planning, safe learning and health monitoring: complete** (Builds 1–8 complete; Build 13 started early) |
-| Application version | 0.10.0 (Build 9) |
+| Current build | **Build 10 — Integrated digital twin: complete** (Builds 1–9 complete; Build 13 started early) |
+| Application version | 0.11.0 (Build 10) |
 | Licence | Apache-2.0 (LICENSE, NOTICE, CITATION.cff) since v0.4.0 |
 | Repository | `batraamul/Drone_Design` — was empty at inspection (2026-11-21); nothing to preserve |
 | Current commit | Build 1 on `main`, pushed 2026-11-22; GitHub Actions "Test and build" job passed on GitHub |
@@ -188,9 +188,20 @@ Single source of truth for where development stands. Read this at the start of e
 - **Edge estimates** (`edge.js`): operations per frame against illustrative compute classes, with the CPU/accelerator split.
 - Schema v10 (`modules.ai.network/planning/rl/health/edge`); lesson "Learning machines" with a network-size calculator; 7 new formulas (75 in all).
 
+## Completed (v0.11.0 — Build 10)
+
+- **Flight Simulator & Digital Twin** (`js/engineering/twin.js`, page `js/modules/simulator.js`, route `simulator`).
+  - Flies the Mission Planner route with wind and gusts, the power model and the battery.
+  - Virtual GNSS, IMU, barometer, power monitor and camera triggers.
+  - The navigation EKF steers; CUSUM motor-health monitor; radio-link margin.
+  - Failsafes for GNSS loss, link loss, motor degradation and low battery.
+  - Replayable synchronised timeline; runs saved in the project (`modules.twin.runs`); JSON and CSV export.
+- Reusable `createNavEkf` (mid-step heading rotation, heading update) shared by the AI lab and the twin.
+- Schema v11 (`modules.twin`); lesson "Digital twins"; 3 new formulas (78 in all).
+
 ## Pending modules
 
-Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Integrated digital twin connecting simulation, virtual sensors and the AI lab (Build 10) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
+Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Engineering reports, sensitivity, comparison and FMEA (Build 11) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
 
 ## Known issues and limitations
 
@@ -238,4 +249,4 @@ Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remai
 
 ## Next exact task
 
-**Build 10, task 1:** Integrated digital twin: nonlinear simulation with an autopilot flying the Mission Planner route, virtual sensors, and the AI lab's estimators running on the simulated stream. See `docs/roadmap.md` (Build 10 plan).
+**Build 11, task 1:** Design evaluator, then sensitivity analysis, design comparison, FMEA and the engineering report. See `docs/roadmap.md` (Build 11 plan).

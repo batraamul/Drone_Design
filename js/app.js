@@ -46,6 +46,7 @@ import { analysePlanning } from './engineering/planning.js';
 import { analyseRl } from './engineering/rl.js';
 import { analyseHealth } from './engineering/health.js';
 import { analyseEdge } from './engineering/edge.js';
+import { analyseTwin } from './engineering/twin.js';
 import { REQUIREMENT_KEYS } from './engineering/requirements.js';
 import { getModule } from './modules/module-registry.js';
 import * as dashboardView from './modules/dashboard.js';
@@ -69,12 +70,13 @@ import * as missionView from './modules/mission.js';
 import * as microView from './modules/micro-lab.js';
 import * as linkView from './modules/link.js';
 import * as aiView from './modules/ai-lab.js';
+import * as simulatorView from './modules/simulator.js';
 import * as summaryView from './modules/summary.js';
 import { downloadJSON, pickFile, readFileText, timestampForFile } from './utils/file.js';
 import { slugify } from './utils/format.js';
 import { APP_NAME, APP_VERSION, BUILD_NUMBER } from './version.js';
 
-const VIEWS = { dashboard: dashboardView, projects: projectsView, settings: settingsView, learning: learningView, architecture: architectureView, 'design-studio': designStudioView, avionics: avionicsView, components: componentLibraryView, propulsion: propulsionView, power: propulsionView, sounding: soundingView, summary: summaryView, aerodynamics: aerodynamicsView, structures: structuresView, formulas: formulasView, balance: balanceView, 'flight-dynamics': dynamicsView, payload: payloadView, mission: missionView, 'micro-lab': microView, link: linkView, 'ai-lab': aiView };
+const VIEWS = { dashboard: dashboardView, projects: projectsView, settings: settingsView, learning: learningView, architecture: architectureView, 'design-studio': designStudioView, avionics: avionicsView, components: componentLibraryView, propulsion: propulsionView, power: propulsionView, sounding: soundingView, summary: summaryView, aerodynamics: aerodynamicsView, structures: structuresView, formulas: formulasView, balance: balanceView, 'flight-dynamics': dynamicsView, payload: payloadView, mission: missionView, 'micro-lab': microView, link: linkView, 'ai-lab': aiView, simulator: simulatorView };
 
 const EMPTY_EVALUATION = Object.freeze({ checks: [], derived: [], completeness: { set: 0, total: REQUIREMENT_KEYS.length } });
 
@@ -554,6 +556,14 @@ async function boot() {
     },
     meta: { title: 'Edge-deployment estimates', model: 'Operations per frame against compute classes (docs/engineering-models.md §25)' },
   });
+  store.define('twin', {
+    deps: [['modules', 'twin'], { node: 'mission' }, ['modules', 'mission'], { node: 'propulsion' }, { node: 'link' }, { node: 'payload' }, ['modules', 'payload']],
+    compute: (twin, plan, missionDoc, propulsion, link, payload, payloadDoc) => {
+      const speed = plan?.speed;
+      return analyseTwin({ twin, plan, mission: { ...missionDoc, settings: { ...missionDoc.settings, speed } }, propulsion, link, payload: payload ? { ...payload, settings: payloadDoc?.settings } : null });
+    },
+    meta: { title: 'Digital twin (simulated)', model: 'Mission flown with virtual sensors, EKF, link, health monitor and failsafes (docs/engineering-models.md §26)' },
+  });
   store.define('baseReview', {
     deps: [{ node: 'requirements' }, { node: 'geometry' }, { node: 'electrical' }, { node: 'propulsion' }, { node: 'sounding' }, { node: 'aerodynamics' }, { node: 'structures' }, { node: 'massProperties' }, { node: 'dynamics' }, { node: 'payload' }, { node: 'mission' }, { node: 'link' }, { node: 'micro' }],
     compute: (requirements, geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics, payload, mission, link, micro) => combineReview(requirements, geometry, electrical, propulsion, sounding, aerodynamics, structures, massProperties, dynamics, payload, mission, link, micro),
@@ -592,6 +602,7 @@ async function boot() {
     rl: () => (store.hasDocument ? store.derive('rl') : null),
     health: () => (store.hasDocument ? store.derive('health') : null),
     edge: () => (store.hasDocument ? store.derive('edge') : null),
+    twin: () => (store.hasDocument ? store.derive('twin') : null),
   };
 
   ctx.actions = createActions(ctx);

@@ -31,6 +31,7 @@ Hosted app (after deployment): **https://batraamul.github.io/Drone_Design/**
 - **Mission Planner** (Build 7) — survey a rectangle or a pasted polygon: flight lines from the camera, wind (with forecast wind), time, energy, flights needed and photos; export a QGroundControl plan or KML.
 - **Radio Link Laboratory** (Build 8) — will telemetry reach the whole mission? Path loss with ground reflection, margin, range, radio horizon and Fresnel zone, plus a software-defined-radio constellation view.
 - **Micro Drone Laboratory** (Build 8) — why small drones fly for less time (rotor Reynolds number, motor and cell scaling) and how flapping wings hover. Teaching models only.
+- **Flight Simulator & Digital Twin** (Build 10, simulation only) — fly the planned mission with wind, virtual sensors, the navigation filter, radio link, battery and motor-health monitor; inject GNSS loss, link loss or motor faults and watch the failsafes; replay, save and export the run.
 - **AI & Autonomous Intelligence Lab** (Builds 8–9, simulation only) — six tabs:
   - sensor fusion: complementary filter, Kalman filter and EKF with outages and faults;
   - perception: tree counting with a classical detector and a neural network trained in the browser;

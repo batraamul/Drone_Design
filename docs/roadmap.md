@@ -13,7 +13,7 @@ Fifteen controlled builds: the twelve of the master prompt (§26) plus three ext
 | 7 | Mission and payload | Civilian payloads, camera calculations, waypoints, profiles, weather inputs, mission feasibility | Payload mass/power affects aircraft budget and mission estimates | **Complete — v0.8.0** (link budget, SDR and Micro Drone Lab move to Build 8) |
 | 8 | AI perception and health | Computer-vision demonstration, sensor-fusion comparisons, predictive maintenance, anomaly detection | ≥ 1 vision model or documented inference demo, two fusion approaches, a reproducible maintenance/anomaly example | **Complete — v0.9.0** (classical detector and three fusion approaches; neural inference and maintenance/anomaly move to Build 9) |
 | 9 | AI autonomy and edge computing | Benign path-planning comparisons, RL exercise, model benchmarking, edge deployment estimates | Two path planners, one safe RL exercise, transparent edge benchmark methodology | **Complete — v0.10.0** (five planners, shielded Q-learning, learned detector, health monitoring, edge estimates) |
-| 10 | Integrated digital twin | Geometry, dynamics, virtual sensors, camera stream, energy, simulation and AI outputs connected | Simulated aircraft state and AI results synchronised and saved | Planned |
+| 10 | Integrated digital twin | Geometry, dynamics, virtual sensors, camera stream, energy, simulation and AI outputs connected | Simulated aircraft state and AI results synchronised and saved | **Complete — v0.11.0** |
 | 11 | Engineering intelligence and reports | Compatibility engine, warnings, sensitivity analysis, design comparison, FMEA, exportable reports | Warnings explainable; reports include assumptions and versioning | Planned |
 | 12 | Release | Regression, performance, storage, UI, accessibility, browser and deployment testing; documentation; release | Clean deployment, stable application, verified update flow, documented limitations | Planned |
 | 13 | Stratospheric sounding | Balloon ascent and burst model; release-to-glide transition; glide-back recovery simulation (low Reynolds number); radiosonde sensor models with error and lag; WMO-style profile export | Ascent rate and burst altitude agree with published balloon data within a stated tolerance; simulated profiles export and re-import; all simulated data labelled | **Started early in v0.5.0** (ascent, release, pull-out, glide, hybrid stage, wind-aware ascent) |
@@ -97,12 +97,20 @@ Also in v0.5.0:
 4. **Health monitoring:** motor-wear detection (limit against Mahalanobis distance) and battery remaining useful life. Done.
 5. **Edge estimates:** operations per frame against illustrative compute classes, with the CPU/accelerator split. Done.
 
-## Build 10 plan (next)
+## Build 10 (complete, v0.11.0)
 
-1. **Integrated digital twin:** nonlinear fixed-wing and multirotor simulation with an autopilot (simulation only), flying the Mission Planner route. ← *next exact task*
-2. **Virtual sensors:** IMU, GNSS, barometer and camera fed from the simulated state, using the Build 8 noise models.
-3. **Connected AI outputs:** the EKF, detector and health monitor running on the simulated stream, synchronised and saved.
-4. **Fault scenarios:** wind gusts, GNSS loss, motor degradation and link loss, with failsafe behaviour.
+1. **Digital twin:** the Mission Planner route flown in simulation by a point-mass aircraft with carrot guidance, wind and gusts, the mission's power model and the battery. Attitude dynamics stay in Flight Dynamics. Done.
+2. **Virtual sensors:** GNSS (with course over ground), IMU, barometer with lag, power monitor and camera triggers. Done.
+3. **Connected outputs:** the navigation EKF steers the aircraft; a CUSUM motor-health monitor and the radio-link budget run on the same clock; the timeline can be replayed, saved in the project and exported. Done.
+4. **Faults and failsafes:** gusts, GNSS loss (loiter), link loss (return), motor degradation (return or land) and low battery (return). Done.
+
+## Build 11 plan (next)
+
+1. **Design evaluator:** the full engineering chain as one pure function, for what-if studies. ← *next exact task*
+2. **Sensitivity analysis:** a tornado chart of key results against ±10 % changes in key inputs.
+3. **Design comparison:** the current project side by side with another project or an example.
+4. **FMEA:** a hazard and failure-mode table seeded from the parts list, with severity, occurrence, detection and RPN.
+5. **Engineering report:** a printable and downloadable report with every result, check, assumption and version stamp.
 
 ## Extension builds 13–15 (detail)
 

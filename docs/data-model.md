@@ -2,11 +2,11 @@
 
 All engineering quantities are stored in **SI units**. Every document carries a schema version so it can be migrated forward.
 
-## 1. Project document (schema version 10)
+## 1. Project document (schema version 11)
 
 | Field | Type | Description |
 |---|---|---|
-| `schemaVersion` | integer | Document schema version (currently 10; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8, 10 = Build 9) |
+| `schemaVersion` | integer | Document schema version (currently 11; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8, 10 = Build 9, 11 = Build 10) |
 | `id` | string `prj_…` | Stable project identifier |
 | `revision` | integer | Persistence revision; increments on every save; used for conflict detection |
 | `name` | string ≤ 120 | Project name |
@@ -152,6 +152,14 @@ Schema 10 (Build 9) adds to `modules.ai`:
 - `edge`: `{ gmac, rate: Hz, megapixels }`.
 
 The 9→10 migration fills them with defaults.
+
+### Digital twin (`modules.twin`, schema 11)
+
+`{ seed, gust: m/s, gnssLossAt: s, gnssLossLength: s, linkLossAt: s, linkLossLength: s, motorFaultAt: s, motorSeverity, failsafe: { gnss: 'loiter' | 'continue', link: 'rtl' | 'continue', motor: 'rtl' | 'land' | 'continue' }, runs: [RunRecord] }`
+
+- Fault times are measured from take-off; 0 means the fault is off.
+- A `RunRecord` is `{ id, at, appVersion, label, seed, outcome, reason, duration, distance, energyUsed, socEnd, photos, maxNavError, events, faults }`. At most 20 are kept.
+- The full timeline is not stored; it is regenerated from the settings and seed, or exported as JSON or CSV.
 
 ### Your formulas (`modules.formulas`, schema 6)
 

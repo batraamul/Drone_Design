@@ -815,6 +815,66 @@ The page reports the alarm flight, the delay after wear onset and the false alar
 
 **Tests.** `tests/engineering/edge.test.mjs`.
 
-## 26. Planned models (not implemented)
+## 26. Digital twin — `js/engineering/twin.js` (Build 10, simulation only)
 
-Integrated digital twin: nonlinear fixed-wing simulation with an autopilot, virtual sensors and the AI modules connected (Build 10). Each will be added to this document, with tests, before it is used.
+**What it connects.**
+- The Mission Planner route (§16) and its power model P(V), climb and descent power.
+- The battery's usable energy (§7).
+- The Radio Link Laboratory budget (§17).
+- The camera's photo spacing and GSD (§15).
+- The navigation EKF (§19), with a scenario of weather, faults and failsafes.
+
+**Route.** Home, then each survey line (start, end) in order, then home.
+
+**Aircraft.**
+- A point mass in the horizontal plane plus height. Climb 3 m/s (fixed wing) or 2 m/s; descent 3 or 1.5 m/s.
+- Speed changes are limited to 3 m/s². Turn rate is limited to g tan 30°/V for winged aircraft and 45°/s for multirotors.
+- Winged aircraft hold airspeed V (wind triangle). Multirotors, and VTOL aircraft in hover or transition, hold ground speed.
+- Wind: the mission wind plus Gauss–Markov gusts, w_{k+1} = e^{−Δt/τ} w_k + √(1 − e^{−2Δt/τ}) σ n, with τ = 5 s.
+- Δt = 0.2 s; one record per second.
+
+**Guidance.** A carrot point at look-ahead max(2V, 20 m) along the current leg, computed from the **EKF estimate**, so navigation errors change the flown path. A waypoint is reached when passed along-track or within max(5 m, V/2).
+
+**Energy.**
+- Power: P = P(V_air) level, climbPower, or descentPower; × (1 + ΔP/P) after a motor fault.
+- Energy: E −= P Δt.
+
+**Virtual sensors.**
+- GNSS at 5 Hz: position σ 1.5 m, velocity σ 0.2 m/s.
+- Course over ground, when moving faster than 3 m/s, used as a heading measurement with σ 0.2/V rad.
+- IMU in the track frame: forward and lateral acceleration σ 0.15 m/s², turn rate with bias 0.004 rad/s and σ 0.003 rad/s.
+- Barometer: σ 0.5 m, first-order lag 0.5 s.
+- Power monitor: σ 2 %.
+- Camera trigger every photo spacing on survey legs, recording the GSD (∝ height) and the motion blur.
+
+**EKF.** The §19 filter, with accelerations rotated at the mid-step heading (exact to O(Δψ³) in turns) and the heading update above.
+
+**Health monitor.** r = (P_meas − P_model)/P_model; S = max(0, S + r − 0.05); alarm at S > 3.
+
+**Link.** Margin = P_tx + G − L_c − L_path(d, h) − S (§17). Lost when the margin is below zero or during an injected outage.
+
+**Failsafes.**
+- Return to launch:
+  - when energy falls below the energy to fly home at 0.7 V plus the descent and the mission reserve;
+  - when the link is lost for more than 5 s (or continue, as chosen);
+  - on a health alarm (or land, or continue, as chosen).
+- Loiter on the estimate after 10 s without GNSS (or continue), and resume when GNSS returns.
+- Landing at home ends the run; exhausted energy ends it as "battery exhausted".
+
+**Records.** Saved runs (up to 20) keep the settings, seed, app version, outcome and key numbers. JSON and CSV exports carry the app version and the label "simulated".
+
+**Checks.**
+- DT-BAT-001: battery exhausted (error).
+- DT-RTL-001: mission not completed.
+- DT-NAV-001: navigation error above 10 m with GNSS.
+- DT-CAM-001: fewer photos than planned.
+
+**Limitations.**
+- No attitude dynamics: those are in Flight Dynamics (§12–13). Point-mass turns, no terrain or obstacles, an idealised track-frame IMU, and flat-earth geometry.
+- Not a substitute for software-in-the-loop testing with real autopilot software, or for flight testing.
+
+**Tests.** `tests/engineering/twin.test.mjs`. They cover repeatability, energy and photos against the plan, motor-alarm return, GNSS-loss loiter and resume, the link failsafe, low-battery return, and airspeed hold.
+
+## 27. Further work (beyond the fifteen builds)
+
+Six-degree-of-freedom attitude in the twin; software-in-the-loop with open-source autopilot software (simulation only); terrain and obstacle data; unscented and particle filters; convolutional networks on raw pixels.

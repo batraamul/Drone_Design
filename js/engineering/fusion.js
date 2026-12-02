@@ -101,6 +101,59 @@ function inverse(A) {
   return transpose(cols);
 }
 
+/**
+ * Reusable 6-state navigation EKF, x = [p_x, p_y, v_x, v_y, ψ, b_g] (used here and by the
+ * digital twin). predict(a_fwd, a_left, r, Δt) with body-axis accelerations and yaw rate;
+ * update(z) with z = [p_x, p_y] or [p_x, p_y, v_x, v_y].
+ */
+export function createNavEkf({ x0, positionSigma = 2.5, accelNoise = 0.15, gyroNoise = 0.003, biasWalk = 1e-6 }) {
+  let x = x0.slice();
+  let P = [[positionSigma ** 2, 0, 0, 0, 0, 0], [0, positionSigma ** 2, 0, 0, 0, 0], [0, 0, 100, 0, 0, 0], [0, 0, 0, 100, 0, 0], [0, 0, 0, 0, 0.5, 0], [0, 0, 0, 0, 0, 0.01]];
+  return {
+    get x() { return x; },
+    get P() { return P; },
+    predict(ax, ay, gz, dt) {
+      // Rotate the accelerations at the mid-step heading (chord rule): exact to O(Δψ³) in turns.
+      const mid = x[4] + 0.5 * (gz - x[5]) * dt;
+      const c = Math.cos(mid), sn = Math.sin(mid);
+      const axn = c * ax - sn * ay, ayn = sn * ax + c * ay;
+      x = [x[0] + x[2] * dt, x[1] + x[3] * dt, x[2] + axn * dt, x[3] + ayn * dt, x[4] + (gz - x[5]) * dt, x[5]];
+      const F = identity(6);
+      F[0][2] = dt; F[1][3] = dt;
+      F[2][4] = (-sn * ax - c * ay) * dt;
+      F[3][4] = (c * ax - sn * ay) * dt;
+      F[4][5] = -dt;
+      P = matMul(matMul(F, P), transpose(F));
+      P[2][2] += accelNoise * accelNoise * dt * dt * 4; P[3][3] += accelNoise * accelNoise * dt * dt * 4;
+      P[4][4] += gyroNoise * gyroNoise * dt * dt * 4;
+      P[5][5] += biasWalk * dt;
+    },
+    update(z, { position = positionSigma, velocity = 0.2 } = {}) {
+      const m = z.length;
+      const H = Array.from({ length: m }, (_, i) => Array.from({ length: 6 }, (_, j) => (j === i ? 1 : 0)));
+      const R = Array.from({ length: m }, (_, i) => Array.from({ length: m }, (_, j) => (i === j ? (i < 2 ? position ** 2 : velocity ** 2) : 0)));
+      const PHt = matMul(P, transpose(H));
+      const S = matMul(H, PHt).map((row, i) => row.map((v, j) => v + R[i][j]));
+      const K = matMul(PHt, inverse(S));
+      const y = z.map((v, i) => v - x[i]);
+      x = x.map((v, i) => v + K[i].reduce((acc, kk, j) => acc + kk * y[j], 0));
+      const IKH = identity(6).map((row, i) => row.map((v, j) => v - K[i].reduce((acc, kk, l) => acc + kk * H[l][j], 0)));
+      P = matMul(IKH, P);
+      P = P.map((row, i) => row.map((v, j) => 0.5 * (v + P[j][i])));
+    },
+    /** Heading (track direction) measurement, e.g. GNSS course over ground when moving. */
+    updateHeading(psi, sigma) {
+      const S = P[4][4] + sigma * sigma;
+      const K = P.map((row) => row[4] / S);
+      const y = Math.atan2(Math.sin(psi - x[4]), Math.cos(psi - x[4]));
+      x = x.map((v, i) => v + K[i] * y);
+      const row4 = P[4].slice();
+      P = P.map((row, i) => row.map((v, j) => v - K[i] * row4[j]));
+      P = P.map((row, i) => row.map((v, j) => 0.5 * (v + P[j][i])));
+    },
+  };
+}
+
 /** Horizontal navigation: GNSS only, dead reckoning and a 6-state EKF. */
 export function simulateNavigation(settings = DEFAULT_FUSION.nav, { seed = 42, duration = 120, dt = 0.02, every = 10 } = {}) {
   const s = { ...DEFAULT_FUSION.nav, ...settings };
@@ -110,8 +163,8 @@ export function simulateNavigation(settings = DEFAULT_FUSION.nav, { seed = 42, d
   // Dead reckoning (perfect start)
   let dr = { px: 0, py: 0, vx: SPEED * Math.cos(psi), vy: SPEED * Math.sin(psi), psi };
   // EKF: start with the first fix, rough velocity and a 10° heading error.
-  let x = [rng.gaussian(s.gnssNoise), rng.gaussian(s.gnssNoise), 0, 0, psi + 0.17, 0];
-  let P = [[s.gnssNoise ** 2, 0, 0, 0, 0, 0], [0, s.gnssNoise ** 2, 0, 0, 0, 0], [0, 0, 100, 0, 0, 0], [0, 0, 0, 100, 0, 0], [0, 0, 0, 0, 0.5, 0], [0, 0, 0, 0, 0, 0.01]];
+  const ekf = createNavEkf({ x0: [rng.gaussian(s.gnssNoise), rng.gaussian(s.gnssNoise), 0, 0, psi + 0.17, 0], positionSigma: s.gnssNoise, accelNoise: Math.max(1e-3, s.accelNoise) });
+  let x = ekf.x;
   let held = { x: x[0], y: x[1] };
   const gnssEvery = Math.max(1, Math.round(1 / (s.gnssRate * dt)));
   const outage = (t) => s.outageLength > 0 && t >= s.outageStart && t < s.outageStart + s.outageLength;
@@ -139,37 +192,15 @@ export function simulateNavigation(settings = DEFAULT_FUSION.nav, { seed = 42, d
     dr.vy += (s0 * ax + c0 * ay) * dt;
     dr.px += dr.vx * dt;
     dr.py += dr.vy * dt;
-    // EKF predict
-    const c = Math.cos(x[4]), sn = Math.sin(x[4]);
-    const axn = c * ax - sn * ay, ayn = sn * ax + c * ay;
-    x = [x[0] + x[2] * dt, x[1] + x[3] * dt, x[2] + axn * dt, x[3] + ayn * dt, x[4] + (gz - x[5]) * dt, x[5]];
-    const F = identity(6);
-    F[0][2] = dt; F[1][3] = dt;
-    F[2][4] = (-sn * ax - c * ay) * dt;
-    F[3][4] = (c * ax - sn * ay) * dt;
-    F[4][5] = -dt;
-    P = matMul(matMul(F, P), transpose(F));
-    P[2][2] += sa * sa * dt * dt * 4; P[3][3] += sa * sa * dt * dt * 4;
-    P[4][4] += sg * sg * dt * dt * 4;
-    P[5][5] += 1e-6 * dt;
+    ekf.predict(ax, ay, gz, dt);
     // GNSS update
     if (k % gnssEvery === 0 && !outage(t)) {
       const zx = px + rng.gaussian(s.gnssNoise), zy = py + rng.gaussian(s.gnssNoise);
       held = { x: zx, y: zy };
       const sv = 0.2;
-      const z = s.useVelocity ? [zx, zy, SPEED * Math.cos(psi) + rng.gaussian(sv), SPEED * Math.sin(psi) + rng.gaussian(sv)] : [zx, zy];
-      const m = z.length;
-      const H = Array.from({ length: m }, (_, i) => Array.from({ length: 6 }, (_, j) => (j === i ? 1 : 0)));
-      const R = Array.from({ length: m }, (_, i) => Array.from({ length: m }, (_, j) => (i === j ? (i < 2 ? s.gnssNoise ** 2 : sv * sv) : 0)));
-      const PHt = matMul(P, transpose(H));
-      const S = matMul(H, PHt).map((row, i) => row.map((v, j) => v + R[i][j]));
-      const K = matMul(PHt, inverse(S));
-      const y = z.map((v, i) => v - x[i]);
-      x = x.map((v, i) => v + K[i].reduce((acc, kk, j) => acc + kk * y[j], 0));
-      const IKH = identity(6).map((row, i) => row.map((v, j) => v - K[i].reduce((acc, kk, l) => acc + kk * H[l][j], 0)));
-      P = matMul(IKH, P);
-      P = P.map((row, i) => row.map((v, j) => 0.5 * (v + P[j][i])));
+      ekf.update(s.useVelocity ? [zx, zy, SPEED * Math.cos(psi) + rng.gaussian(sv), SPEED * Math.sin(psi) + rng.gaussian(sv)] : [zx, zy], { position: s.gnssNoise, velocity: sv });
     }
+    x = ekf.x;
     const eG = Math.hypot(held.x - px, held.y - py);
     const eD = Math.hypot(dr.px - px, dr.py - py);
     const eE = Math.hypot(x[0] - px, x[1] - py);
