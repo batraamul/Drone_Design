@@ -875,6 +875,55 @@ The page reports the alarm flight, the delay after wear onset and the false alar
 
 **Tests.** `tests/engineering/twin.test.mjs`. They cover repeatability, energy and photos against the plan, motor-alarm return, GNSS-loss loiter and resume, the link failsafe, low-battery return, and airspeed hold.
 
-## 27. Further work (beyond the fifteen builds)
+## 27. Design evaluator, sensitivity and comparison — `js/engineering/evaluate.js` (Build 11)
+
+**Evaluator.** `evaluateDesign(doc)` runs, as one pure function, the same chain as the application's derived nodes (`js/app.js`):
+- requirements → geometry → electrical → aerodynamic model → propulsion → mass properties → aerodynamics → structures → payload → mission → link.
+
+It returns each part, the key metrics, every derived value and every check. Unit tests compare it with the individual models.
+
+**Sensitivity.** One factor at a time.
+- Each input x moves to x(1 ± δ), with δ = 5, 10 or 20 %. When x = 0, a fixed step is used instead: payload 0.1 kg, wind 2 m/s, site 500 m.
+- Elasticity S = (y₊ − y₋)/y₀/(2δ). Rows are ordered by |y₊ − y₋| (tornado chart).
+- Inputs: battery size (capacity and mass scaled together), payload mass, cruise speed, propeller diameter (with the rotor geometry), motor K_v, wing span, mission height, wind speed, operating altitude.
+- The study works on copies, so the project is never changed.
+
+**Comparison.** The same metrics for two designs: the current one against a saved version, another project or an example. Each row shows which design is better: lower mass, stall speed, GSD, mission time, energy and flights; higher endurance, range, T/W, L/D, margins and link margin. Static margin is judged against its target.
+
+**Limitations.** One-factor-at-a-time studies miss interactions between inputs. Elasticities are local, at ±δ.
+
+**Tests.** `tests/engineering/reports.test.mjs`.
+
+## 28. FMEA, risk matrix and the engineering report — `js/engineering/safety.js`, `report.js` (Build 11)
+
+**FMEA.**
+- Scales: severity, occurrence and detection from 1 to 10 (AIAG/VDA-style descriptions adapted to small UAS). RPN = S × O × D.
+- High priority when RPN ≥ 200, or S ≥ 9 with O ≥ 3. Medium when RPN ≥ 100.
+- Seeding: one row per parts-list item, plus motors and propellers (quantity = lift rotors), airframe structure, and wiring and connectors.
+  - Each has a typical failure mode, effect, cause, starting scores and controls.
+  - Occurrence is raised by 2 when one of the design's warning or error checks matches the item (for example LK-* for radios, ST-* for structure). The check ids are recorded as evidence.
+  - With six or more lift rotors, the severity of a single motor, ESC or propeller failure is reduced to 7.
+- Every row can be edited, added, closed or deleted. Refreshing replaces only the generated rows.
+
+**Risk matrix.** Scores are banded into 5 × 5 cells (band = ⌈score/2⌉), and each cell shows how many modes it holds.
+
+**Report.** A self-contained HTML file (inline stylesheet, no scripts or external resources, all text escaped) and a Markdown version. It contains:
+- a version stamp: app version, build, schema version, project id and revision, generation time;
+- key results and check counts;
+- requirements;
+- checks with their basis;
+- every derived value with its equation, inputs, provenance and assumptions;
+- sensitivity (optional);
+- the FMEA;
+- saved twin runs;
+- limitations and the provenance legend.
+
+A JSON export carries the same data for other tools.
+
+**Limitations.** Starting scores are generic, not data for a specific aircraft. FMEA needs review by people who know the system.
+
+**Tests.** `tests/engineering/reports.test.mjs`.
+
+## 29. Further work (beyond the fifteen builds)
 
 Six-degree-of-freedom attitude in the twin; software-in-the-loop with open-source autopilot software (simulation only); terrain and obstacle data; unscented and particle filters; convolutional networks on raw pixels.

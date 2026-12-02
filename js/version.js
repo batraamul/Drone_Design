@@ -7,9 +7,9 @@
  */
 export const APP_NAME = 'AEROLAB X';
 export const APP_TAGLINE = 'Drone Design, Intelligence & Simulation Studio';
-export const APP_VERSION = '0.11.0';
-export const BUILD_NUMBER = 10;
-export const BUILD_NAME = 'Integrated digital twin';
+export const APP_VERSION = '0.12.0';
+export const BUILD_NUMBER = 11;
+export const BUILD_NAME = 'Engineering intelligence and reports';
 export const TOTAL_BUILDS = 12;
 
 /** Canonical hosted location (GitHub Pages project site). */

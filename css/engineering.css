@@ -1692,3 +1692,31 @@ line.view2d__rotor--cruise {
 .tw__readout { display: grid; gap: 4px; padding: 10px 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-1); min-width: 260px; }
 .tw__read { display: flex; justify-content: space-between; gap: 12px; font-size: 0.88rem; }
 .tw__slider { width: 100%; accent-color: var(--accent); }
+
+/* ==== Build 11: FMEA, risk matrix, sensitivity, comparison ================================ */
+.fmea-list { display: grid; gap: 8px; }
+.fmea-row { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: var(--radius); background: var(--bg-1); }
+.fmea-row--high { border-left-color: var(--danger); }
+.fmea-row--medium { border-left-color: var(--warn); }
+.fmea-row > summary { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 12px; cursor: pointer; list-style: none; }
+.fmea-row > summary::-webkit-details-marker { display: none; }
+.fmea-row__rpn { min-width: 3.2em; text-align: center; font-weight: 700; padding: 2px 6px; border-radius: 6px; background: var(--bg-2); }
+.fmea-row__title { flex: 1 1 260px; min-width: 0; }
+.fmea-row__scores { color: var(--text-2); font-size: 0.85rem; }
+.fmea-row__body { padding: 4px 12px 12px; display: grid; gap: 8px; }
+.risk-matrix { border-collapse: collapse; width: 100%; max-width: 460px; font-size: 0.85rem; }
+.risk-matrix th, .risk-matrix td { border: 1px solid var(--line); padding: 6px; text-align: center; }
+.risk-matrix td { font-weight: 700; height: 34px; }
+.risk--low { background: color-mix(in srgb, var(--ok) 22%, transparent); }
+.risk--medium { background: color-mix(in srgb, var(--warn) 28%, transparent); }
+.risk--high { background: color-mix(in srgb, var(--danger) 32%, transparent); }
+.tornado { margin: 0; display: grid; gap: 4px; }
+.tornado svg { width: 100%; height: auto; }
+.tornado__name { font: 12px var(--font-sans, system-ui); fill: var(--text-2); }
+.tornado__label { font: 600 11px var(--font-mono); fill: var(--text-2); }
+.tornado__base { stroke: var(--text-2); stroke-dasharray: 3 3; }
+.tornado__bar--low { fill: color-mix(in srgb, var(--accent-3, #3b82f6) 70%, transparent); }
+.tornado__bar--high { fill: color-mix(in srgb, var(--warn) 75%, transparent); }
+.pp__key.tornado-low { height: 10px; border: 0; background: var(--accent-3, #3b82f6); }
+.pp__key.tornado-high { height: 10px; border: 0; background: var(--warn); }
+.compare--win { color: var(--ok); font-weight: 700; }

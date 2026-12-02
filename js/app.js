@@ -71,12 +71,14 @@ import * as microView from './modules/micro-lab.js';
 import * as linkView from './modules/link.js';
 import * as aiView from './modules/ai-lab.js';
 import * as simulatorView from './modules/simulator.js';
+import * as safetyView from './modules/safety.js';
+import * as reportsView from './modules/reports.js';
 import * as summaryView from './modules/summary.js';
 import { downloadJSON, pickFile, readFileText, timestampForFile } from './utils/file.js';
 import { slugify } from './utils/format.js';
 import { APP_NAME, APP_VERSION, BUILD_NUMBER } from './version.js';
 
-const VIEWS = { dashboard: dashboardView, projects: projectsView, settings: settingsView, learning: learningView, architecture: architectureView, 'design-studio': designStudioView, avionics: avionicsView, components: componentLibraryView, propulsion: propulsionView, power: propulsionView, sounding: soundingView, summary: summaryView, aerodynamics: aerodynamicsView, structures: structuresView, formulas: formulasView, balance: balanceView, 'flight-dynamics': dynamicsView, payload: payloadView, mission: missionView, 'micro-lab': microView, link: linkView, 'ai-lab': aiView, simulator: simulatorView };
+const VIEWS = { dashboard: dashboardView, projects: projectsView, settings: settingsView, learning: learningView, architecture: architectureView, 'design-studio': designStudioView, avionics: avionicsView, components: componentLibraryView, propulsion: propulsionView, power: propulsionView, sounding: soundingView, summary: summaryView, aerodynamics: aerodynamicsView, structures: structuresView, formulas: formulasView, balance: balanceView, 'flight-dynamics': dynamicsView, payload: payloadView, mission: missionView, 'micro-lab': microView, link: linkView, 'ai-lab': aiView, simulator: simulatorView, safety: safetyView, reports: reportsView };
 
 const EMPTY_EVALUATION = Object.freeze({ checks: [], derived: [], completeness: { set: 0, total: REQUIREMENT_KEYS.length } });
 

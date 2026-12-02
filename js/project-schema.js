@@ -33,6 +33,7 @@ import { defaultRl, sanitizeRl, validateRl } from './engineering/rl.js';
 import { defaultHealth, sanitizeHealth, validateHealth } from './engineering/health.js';
 import { defaultEdge, sanitizeEdge, validateEdge } from './engineering/edge.js';
 import { defaultTwin, sanitizeTwin, validateTwin } from './engineering/twin.js';
+import { defaultSafety, sanitizeSafety, validateSafety } from './engineering/safety.js';
 
 export const defaultAi = () => ({ fusion: defaultFusion(), perception: defaultPerception(), network: defaultNetwork(), planning: defaultPlanning(), rl: defaultRl(), health: defaultHealth(), edge: defaultEdge() });
 const sanitizeAi = (ai) => ({ fusion: sanitizeFusion(ai?.fusion), perception: sanitizePerception(ai?.perception), network: sanitizeNetwork(ai?.network), planning: sanitizePlanning(ai?.planning), rl: sanitizeRl(ai?.rl), health: sanitizeHealth(ai?.health), edge: sanitizeEdge(ai?.edge) });
@@ -45,8 +46,8 @@ export function defaultPropulsionFor(configuration) {
   return defaultPropulsion(configuration, { ...DEFAULT_SETTINGS, structureMass });
 }
 
-/** Schema history: 1 = Build 1 (requirements, notes); 2 = Build 2 (modules.configuration); 3 = Build 3 (modules.components); 4 = Build 4 (modules.propulsion); 5 = balloon glide-sonde mission (modules.sounding); 6 = Build 5 (modules.aerodynamics, modules.structures, modules.formulas); 7 = Build 6 (modules.massProperties, modules.dynamics, propulsion.cruise); 8 = Build 7 (modules.payload, modules.mission); 9 = Build 8 (modules.micro, modules.link, modules.ai); 10 = Build 9 (modules.ai.network, planning, rl, health, edge); 11 = Build 10 (modules.twin). */
-export const PROJECT_SCHEMA_VERSION = 11;
+/** Schema history: 1 = Build 1 (requirements, notes); 2 = Build 2 (modules.configuration); 3 = Build 3 (modules.components); 4 = Build 4 (modules.propulsion); 5 = balloon glide-sonde mission (modules.sounding); 6 = Build 5 (modules.aerodynamics, modules.structures, modules.formulas); 7 = Build 6 (modules.massProperties, modules.dynamics, propulsion.cruise); 8 = Build 7 (modules.payload, modules.mission); 9 = Build 8 (modules.micro, modules.link, modules.ai); 10 = Build 9 (modules.ai.network, planning, rl, health, edge); 11 = Build 10 (modules.twin); 12 = Build 11 (modules.safety). */
+export const PROJECT_SCHEMA_VERSION = 12;
 
 export const PROJECT_CATEGORIES = Object.freeze([
   {
@@ -189,7 +190,7 @@ export function createProject(init = {}, { now = new Date(), id } = {}) {
     notes: [],
     modules: (() => {
       const configuration = defaultConfiguration(category);
-      return { configuration, components: emptyComponents(), propulsion: defaultPropulsionFor(configuration), sounding: { ...defaultSounding(), enabled: false }, aerodynamics: defaultAerodynamics(configuration), structures: defaultStructures(), formulas: emptyFormulas(), massProperties: emptyMassProperties(), dynamics: defaultDynamics(), payload: defaultPayload(), mission: defaultMission(), micro: defaultMicro(), link: defaultLink(), ai: defaultAi(), twin: defaultTwin() };
+      return { configuration, components: emptyComponents(), propulsion: defaultPropulsionFor(configuration), sounding: { ...defaultSounding(), enabled: false }, aerodynamics: defaultAerodynamics(configuration), structures: defaultStructures(), formulas: emptyFormulas(), massProperties: emptyMassProperties(), dynamics: defaultDynamics(), payload: defaultPayload(), mission: defaultMission(), micro: defaultMicro(), link: defaultLink(), ai: defaultAi(), twin: defaultTwin(), safety: defaultSafety() };
     })(),
     createdAt: iso,
     updatedAt: iso,
@@ -286,6 +287,7 @@ export function validateProject(doc) {
     for (const message of validateMicro(doc.modules.micro)) error('modules.micro', message);
     for (const message of validateLink(doc.modules.link)) error('modules.link', message);
     for (const message of validateTwin(doc.modules.twin)) error('modules.twin', message);
+    for (const message of validateSafety(doc.modules.safety)) error('modules.safety', message);
     if (!doc.modules.ai || typeof doc.modules.ai !== 'object') error('modules.ai', 'modules.ai must be an object');
     else {
       for (const message of validateFusion(doc.modules.ai.fusion)) error('modules.ai', message);
@@ -387,6 +389,7 @@ export function sanitizeProject(input, { now = new Date() } = {}) {
   base.modules.link = sanitizeLink(base.modules.link);
   base.modules.ai = sanitizeAi(base.modules.ai);
   base.modules.twin = sanitizeTwin(base.modules.twin);
+  base.modules.safety = sanitizeSafety(base.modules.safety);
   if (isIsoDate(source.createdAt)) base.createdAt = source.createdAt;
   if (isIsoDate(source.updatedAt)) base.updatedAt = source.updatedAt;
   base.deletedAt = null;
@@ -468,6 +471,11 @@ export const MIGRATIONS = Object.freeze({
   10: (doc) => {
     const modules = isPlainObject(doc.modules) ? doc.modules : {};
     return { ...doc, modules: { ...modules, twin: sanitizeTwin(modules.twin) } };
+  },
+  /** 11 → 12: add an empty FMEA (Safety & Reliability). */
+  11: (doc) => {
+    const modules = isPlainObject(doc.modules) ? doc.modules : {};
+    return { ...doc, modules: { ...modules, safety: sanitizeSafety(modules.safety) } };
   },
 });
 

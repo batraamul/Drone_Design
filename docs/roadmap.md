@@ -14,7 +14,7 @@ Fifteen controlled builds: the twelve of the master prompt (§26) plus three ext
 | 8 | AI perception and health | Computer-vision demonstration, sensor-fusion comparisons, predictive maintenance, anomaly detection | ≥ 1 vision model or documented inference demo, two fusion approaches, a reproducible maintenance/anomaly example | **Complete — v0.9.0** (classical detector and three fusion approaches; neural inference and maintenance/anomaly move to Build 9) |
 | 9 | AI autonomy and edge computing | Benign path-planning comparisons, RL exercise, model benchmarking, edge deployment estimates | Two path planners, one safe RL exercise, transparent edge benchmark methodology | **Complete — v0.10.0** (five planners, shielded Q-learning, learned detector, health monitoring, edge estimates) |
 | 10 | Integrated digital twin | Geometry, dynamics, virtual sensors, camera stream, energy, simulation and AI outputs connected | Simulated aircraft state and AI results synchronised and saved | **Complete — v0.11.0** |
-| 11 | Engineering intelligence and reports | Compatibility engine, warnings, sensitivity analysis, design comparison, FMEA, exportable reports | Warnings explainable; reports include assumptions and versioning | Planned |
+| 11 | Engineering intelligence and reports | Compatibility engine, warnings, sensitivity analysis, design comparison, FMEA, exportable reports | Warnings explainable; reports include assumptions and versioning | **Complete — v0.12.0** |
 | 12 | Release | Regression, performance, storage, UI, accessibility, browser and deployment testing; documentation; release | Clean deployment, stable application, verified update flow, documented limitations | Planned |
 | 13 | Stratospheric sounding | Balloon ascent and burst model; release-to-glide transition; glide-back recovery simulation (low Reynolds number); radiosonde sensor models with error and lag; WMO-style profile export | Ascent rate and burst altitude agree with published balloon data within a stated tolerance; simulated profiles export and re-import; all simulated data labelled | **Started early in v0.5.0** (ascent, release, pull-out, glide, hybrid stage, wind-aware ascent) |
 | 14 | Defence applications and assurance | Environmental and EMC qualification test planning (MIL-STD-810H, MIL-STD-461G, RTCA DO-160G-style matrices); reliability prediction and FMECA; requirements traceability and configuration management; link-security and GNSS-denied navigation research checklists | Every requirement traces to design data and a verification method; FMECA and reliability results reproducible; every checklist cites its source standard and revision | Planned |
@@ -104,13 +104,21 @@ Also in v0.5.0:
 3. **Connected outputs:** the navigation EKF steers the aircraft; a CUSUM motor-health monitor and the radio-link budget run on the same clock; the timeline can be replayed, saved in the project and exported. Done.
 4. **Faults and failsafes:** gusts, GNSS loss (loiter), link loss (return), motor degradation (return or land) and low battery (return). Done.
 
-## Build 11 plan (next)
+## Build 11 (complete, v0.12.0)
 
-1. **Design evaluator:** the full engineering chain as one pure function, for what-if studies. ← *next exact task*
-2. **Sensitivity analysis:** a tornado chart of key results against ±10 % changes in key inputs.
-3. **Design comparison:** the current project side by side with another project or an example.
-4. **FMEA:** a hazard and failure-mode table seeded from the parts list, with severity, occurrence, detection and RPN.
-5. **Engineering report:** a printable and downloadable report with every result, check, assumption and version stamp.
+1. **Design evaluator:** the engineering chain as one pure function. Done.
+2. **Sensitivity analysis:** tornado chart and elasticities for any key result. Done.
+3. **Design comparison:** against saved versions, other projects or examples. Done.
+4. **FMEA:** seeded from the parts list and the design checks, editable, with RPN, priorities and a 5 × 5 risk matrix. Done.
+5. **Engineering report:** self-contained HTML, Markdown and JSON with a version stamp, every equation and assumption, checks, FMEA, twin runs and limitations. Done.
+
+## Build 12 plan (next)
+
+1. **Accessibility:** automated WCAG 2.1 AA checks of every page (axe-core) in the test suite. ← *next exact task*
+2. **Performance:** time budgets for opening each page.
+3. **Storage:** export and import round trip and quota handling.
+4. **Update flow:** service-worker update tested.
+5. **Documentation:** user guide and known limitations; release notes.
 
 ## Extension builds 13–15 (detail)
 

@@ -4,8 +4,8 @@ Single source of truth for where development stands. Read this at the start of e
 
 | Item | State |
 |---|---|
-| Current build | **Build 10 — Integrated digital twin: complete** (Builds 1–9 complete; Build 13 started early) |
-| Application version | 0.11.0 (Build 10) |
+| Current build | **Build 11 — Engineering intelligence and reports: complete** (Builds 1–10 complete; Build 13 started early) |
+| Application version | 0.12.0 (Build 11) |
 | Licence | Apache-2.0 (LICENSE, NOTICE, CITATION.cff) since v0.4.0 |
 | Repository | `batraamul/Drone_Design` — was empty at inspection (2026-11-21); nothing to preserve |
 | Current commit | Build 1 on `main`, pushed 2026-11-22; GitHub Actions "Test and build" job passed on GitHub |
@@ -199,9 +199,16 @@ Single source of truth for where development stands. Read this at the start of e
 - Reusable `createNavEkf` (mid-step heading rotation, heading update) shared by the AI lab and the twin.
 - Schema v11 (`modules.twin`); lesson "Digital twins"; 3 new formulas (78 in all).
 
+## Completed (v0.12.0 — Build 11)
+
+- **Design evaluator** (`js/engineering/evaluate.js`): the engineering chain as one pure function; sensitivity (tornado) and design comparison.
+- **Safety & Reliability** page (`js/modules/safety.js`, route `safety`): FMEA seeded from the design and its checks, editable, with RPN, priority and a risk matrix (`js/engineering/safety.js`). Tabs are ready for Build 14.
+- **Engineering Reports** page (`js/modules/reports.js`, route `reports`): versioned HTML, Markdown and JSON reports (`js/engineering/report.js`), sensitivity analysis, and comparison with saved versions, projects or examples.
+- Schema v12 (`modules.safety`).
+
 ## Pending modules
 
-Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Engineering reports, sensitivity, comparison and FMEA (Build 11) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
+Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remainder: torsion, joints, composite lay-ups (Build 11) · Micro Drone Laboratory remainder: unsteady aerodynamics, micro-sensing (later) · Flight Simulator / nonlinear fixed-wing with autopilot (Build 10) · Release hardening (Build 12) · Safety & Reliability, Engineering Reports (Build 11) · Learning Centre completion (continuous) · Release hardening (Build 12) · Stratospheric Sounding Lab remainder: sensor models, WMO export, glide wind drift (Build 13) · Defence-style assurance (Build 14) · Open publication (Build 15).
 
 ## Known issues and limitations
 
@@ -249,4 +256,4 @@ Aerodynamics remainder: vortex lattice, flaps, twist (later) · Structures remai
 
 ## Next exact task
 
-**Build 11, task 1:** Design evaluator, then sensitivity analysis, design comparison, FMEA and the engineering report. See `docs/roadmap.md` (Build 11 plan).
+**Build 12, task 1:** Automated accessibility checks of every page, then performance, storage and update-flow tests, the user guide and known limitations. See `docs/roadmap.md` (Build 12 plan).

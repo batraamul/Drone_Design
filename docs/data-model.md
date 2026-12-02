@@ -2,11 +2,11 @@
 
 All engineering quantities are stored in **SI units**. Every document carries a schema version so it can be migrated forward.
 
-## 1. Project document (schema version 11)
+## 1. Project document (schema version 12)
 
 | Field | Type | Description |
 |---|---|---|
-| `schemaVersion` | integer | Document schema version (currently 11; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8, 10 = Build 9, 11 = Build 10) |
+| `schemaVersion` | integer | Document schema version (currently 12; 1 = Build 1, 2 = Build 2, 3 = Build 3, 4 = Build 4, 5 = balloon mission, 6 = Build 5, 7 = Build 6, 8 = Build 7, 9 = Build 8, 10 = Build 9, 11 = Build 10, 12 = Build 11) |
 | `id` | string `prj_…` | Stable project identifier |
 | `revision` | integer | Persistence revision; increments on every save; used for conflict detection |
 | `name` | string ≤ 120 | Project name |
@@ -160,6 +160,17 @@ The 9→10 migration fills them with defaults.
 - Fault times are measured from take-off; 0 means the fault is off.
 - A `RunRecord` is `{ id, at, appVersion, label, seed, outcome, reason, duration, distance, energyUsed, socEnd, photos, maxNavError, events, faults }`. At most 20 are kept.
 - The full timeline is not stored; it is regenerated from the settings and seed, or exported as JSON or CSV.
+
+### Safety (`modules.safety`, schema 12)
+
+`{ rows: [FmeaRow], seededAt: ISO | null, environment: 'gb' | 'gf' | 'au' | 'harsh' }`
+
+`FmeaRow` is `{ id, item, itemType, quantity, function, failureMode, effect, cause, severity, occurrence, detection, controls, actions, status: 'open' | 'closed', lambda, modeRatio, effectProbability, generated, evidence: [checkId] }`:
+- severity, occurrence and detection are whole numbers from 1 to 10;
+- `lambda` is in failures per 10⁶ h;
+- `modeRatio` and `effectProbability` are fractions from 0 to 1;
+- `lambda`, `modeRatio`, `effectProbability` and `environment` are used by the Build 14 FMECA and reliability prediction;
+- at most 500 rows are kept.
 
 ### Your formulas (`modules.formulas`, schema 6)
 

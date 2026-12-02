@@ -2,6 +2,19 @@
 
 All notable changes to AEROLAB X are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 
+## [0.12.0] — 2026-12-02 — Build 11: Engineering intelligence and reports
+
+### Added
+
+- **Engineering Reports** (new page):
+  - a self-contained, printable HTML report (and Markdown) with a version stamp (app version, build, schema, project revision, date);
+  - it covers key results, requirements, every design check with its basis, every calculation with its equation, inputs, provenance and assumptions, the FMEA, saved twin runs and limitations;
+  - design data as JSON.
+- **Sensitivity analysis:** a tornado chart and elasticities showing which inputs (battery size, payload, speed, propeller, K_v, span, height, wind, site altitude) move a chosen result most.
+- **Compare designs:** key results side by side with a saved version, another project or an example, with the better value marked.
+- **Safety & Reliability** (new page): FMEA filled from your parts list and propulsion, with occurrence raised where the design's own checks give evidence. Every row is editable, with RPN, priority, status and a 5 × 5 risk matrix.
+- Project schema **v12** (`modules.safety`).
+
 ## [0.11.0] — 2026-12-02 — Build 10: Integrated digital twin
 
 ### Added

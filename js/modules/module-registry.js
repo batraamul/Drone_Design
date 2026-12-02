@@ -325,9 +325,9 @@ export const MODULES = Object.freeze([
     title: 'Safety & Reliability',
     icon: 'shield',
     group: 'assurance',
-    status: 'planned',
+    status: 'partial',
     builds: [11, 14],
-    summary: 'Hazard identification, FMEA, risk matrices, loss-of-link behaviour, and defence-style assurance and qualification checklists.',
+    summary: 'FMEA with risk priority numbers and a risk matrix, seeded from the design (Build 11); qualification planning, reliability and FMECA, traceability and checklists (Build 14).',
     scope: [
       'Hazard identification, FMEA with stated probability assumptions, severity and risk matrix.',
       'Battery, electrical, propeller and communication safety; simulated safe return and emergency landing.',
@@ -357,7 +357,7 @@ export const MODULES = Object.freeze([
     title: 'Engineering Reports',
     icon: 'report',
     group: 'assurance',
-    status: 'planned',
+    status: 'partial',
     builds: [11, 15],
     summary: 'PDR/CDR drafts, budgets, assessments, FMEA, bill of materials, test plans and publication-ready validation reports.',
     scope: [

@@ -1,8 +1,8 @@
 {
   "app": "AEROLAB X",
-  "version": "0.11.0",
-  "build": 10,
-  "buildName": "Integrated digital twin",
+  "version": "0.12.0",
+  "build": 11,
+  "buildName": "Engineering intelligence and reports",
   "commit": "dev",
   "builtAt": null
 }
